@@ -1,5 +1,5 @@
-
 const BACKEND_URL = "https://zuplay-backend.zuplay-id.workers.dev";
+const LIVE_TAG = '<script src="/zuplay-live.js"></script>';
 
 export default {
   async fetch(request, env) {
@@ -41,7 +41,46 @@ export default {
       });
     }
 
-    return env.ASSETS.fetch(request);
+    const isPage =
+      url.pathname === "/" || url.pathname.endsWith(".html");
+
+    let assetRequest = request;
+
+    if (isPage) {
+      // Pastikan halaman selalu dikirim utuh agar skrip tambahan ikut terpasang
+      const headers = new Headers(request.headers);
+      headers.delete("if-none-match");
+      headers.delete("if-modified-since");
+      assetRequest = new Request(request, { headers });
+    }
+
+    const response = await env.ASSETS.fetch(assetRequest);
+    const type = response.headers.get("content-type") || "";
+
+    // Pasang zuplay-live.js di akhir halaman HTML
+    if (
+      isPage &&
+      response.status === 200 &&
+      type.includes("text/html") &&
+      response.body
+    ) {
+      const encoder = new TextEncoder();
+
+      const stream = response.body.pipeThrough(
+        new TransformStream({
+          flush(controller) {
+            controller.enqueue(encoder.encode(LIVE_TAG));
+          }
+        })
+      );
+
+      const headers = new Headers(response.headers);
+      headers.delete("content-length");
+      headers.delete("etag");
+
+      return new Response(stream, { status: 200, headers });
+    }
+
+    return response;
   }
 };
-    

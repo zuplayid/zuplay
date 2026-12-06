@@ -1,0 +1,226 @@
+(function () {
+  var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
+  var ALIAS = { genshinimpact: "genshin" };
+  var METHODS = { qris: 1, dana: 1, gopay: 1, ovo: 1, shopeepay: 1 };
+  var LABELS = {
+    pending: "Menunggu pembayaran",
+    awaiting_payment: "Menunggu pembayaran",
+    paid: "Pembayaran diterima",
+    processing: "Diproses",
+    success: "Berhasil",
+    failed: "Gagal",
+    cancelled: "Dibatalkan",
+    expired: "Kedaluwarsa",
+    refunded: "Dikembalikan"
+  };
+
+  var live = {};
+  var slugs = null;
+  var busy = false;
+
+  var noteEl = document.querySelector(".zu-purchase-note");
+  var NOTE_DEFAULT = noteEl ? noteEl.textContent : "";
+
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  function safe(v) {
+    return String(v == null ? "-" : v).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function setNote(text) {
+    var el = document.querySelector(".zu-purchase-note");
+    if (el) el.textContent = text;
+  }
+
+  async function loadGames() {
+    var r = await fetch(BACKEND + "/api/catalog/games");
+    var j = await r.json();
+    slugs = {};
+    if (j.success) {
+      j.data.forEach(function (g) {
+        slugs[norm(g.name)] = g.slug;
+      });
+    }
+  }
+
+  var origRender = window.renderPurchase;
+
+  async function loadLive(game) {
+    try {
+      if (!slugs) await loadGames();
+
+      var slug = slugs[ALIAS[norm(game)] || norm(game)];
+
+      if (!slug) {
+        live[game] = null;
+      } else if (live[game] === undefined) {
+        var r = await fetch(
+          BACKEND + "/api/catalog/products?game=" + encodeURIComponent(slug)
+        );
+        var j = await r.json();
+        live[game] =
+          j.success && j.data.length
+            ? j.data.map(function (p) {
+                return { code: p.code, name: p.name, price: Number(p.sell_price) };
+              })
+            : null;
+      }
+
+      if (zuCurrentGame !== game) return;
+
+      if (!live[game]) {
+        setNote("Produk ini belum tersedia untuk dibeli.");
+        return;
+      }
+
+      setNote(NOTE_DEFAULT);
+      zuGameData[game].packs = live[game].map(function (p) {
+        return [p.name, p.price];
+      });
+
+      busy = true;
+      origRender(game);
+      busy = false;
+    } catch (e) {
+      busy = false;
+      console.error("ZuPlay live:", e);
+    }
+  }
+
+  window.renderPurchase = function (game) {
+    origRender(game);
+    if (!busy) loadLive(game);
+  };
+
+  // Tombol Bayar Sekarang: buat pesanan di backend
+  var oldPay = document.getElementById("pay");
+  var pay = oldPay.cloneNode(true);
+  oldPay.parentNode.replaceChild(pay, oldPay);
+
+  pay.addEventListener("click", async function () {
+    var list = live[zuCurrentGame];
+    if (!list) {
+      alert("Produk ini belum tersedia untuk dibeli.");
+      return;
+    }
+
+    var product =
+      list.find(function (p) {
+        return p.name === zuCurrentPack && p.price === zuCurrentPrice;
+      }) ||
+      list.find(function (p) {
+        return p.name === zuCurrentPack;
+      });
+
+    if (!product) {
+      alert("Pilih nominal terlebih dahulu.");
+      return;
+    }
+
+    var userEl = document.getElementById("purchaseUserId");
+    var serverEl = document.getElementById("purchaseServer");
+    var userId = userEl.value.trim();
+    var server = serverEl ? serverEl.value.trim() : "";
+
+    if (!userId) {
+      userEl.focus();
+      alert("Isi ID / User terlebih dahulu.");
+      return;
+    }
+
+    var method = String(zuCurrentMethod || "").toLowerCase();
+    if (!METHODS[method]) method = "qris";
+
+    var label = pay.textContent;
+    pay.disabled = true;
+    pay.textContent = "Memproses...";
+
+    try {
+      var res = await fetch(BACKEND + "/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_code: product.code,
+          target_id: userId,
+          target_server: server,
+          payment_method: method
+        })
+      });
+      var j = await res.json();
+
+      if (!j.success) {
+        alert(j.message || "Gagal membuat pesanan.");
+      } else {
+        var d = j.data;
+        var idInput = document.getElementById("zuTransactionId");
+        if (idInput) idInput.value = d.order_number;
+        alert(
+          "Pesanan dibuat.\n" +
+            "Nomor pesanan: " + d.order_number + "\n" +
+            "Total: " + rupiah(d.total) + "\n\n" +
+            "Pembayaran online belum aktif. Simpan nomor pesanan ini untuk cek status di menu Cek Transaksi."
+        );
+      }
+    } catch (e) {
+      alert("Tidak dapat menghubungi server. Coba lagi.");
+    } finally {
+      pay.disabled = false;
+      pay.textContent = label;
+    }
+  });
+
+  // Cek Transaksi: baca status dari backend
+  var oldForm = document.getElementById("zuTransactionForm");
+  var form = oldForm.cloneNode(true);
+  oldForm.parentNode.replaceChild(form, oldForm);
+
+  function row(label, value) {
+    return (
+      '<div class="zu-tx-row"><span>' + safe(label) + "</span><strong>" +
+      safe(value) + "</strong></div>"
+    );
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var id = document.getElementById("zuTransactionId").value.trim();
+    var result = document.getElementById("zuTransactionResult");
+    result.hidden = false;
+    result.innerHTML = '<p style="margin:0">Memeriksa pesanan...</p>';
+
+    try {
+      var r = await fetch(
+        BACKEND + "/api/orders/status?order_number=" + encodeURIComponent(id)
+      );
+      var j = await r.json();
+
+      if (!j.success) {
+        result.innerHTML =
+          '<h3>Transaksi tidak ditemukan</h3><p style="color:#a3bdb0;margin:0">Periksa kembali ID transaksi yang kamu masukkan.</p>';
+        return;
+      }
+
+      var d = j.data;
+      var date = d.created_at
+        ? new Date(String(d.created_at).replace(" ", "T") + "Z").toLocaleString("id-ID")
+        : "-";
+
+      result.innerHTML =
+        "<h3>Detail Transaksi</h3>" +
+        row("ID Transaksi", d.order_number) +
+        row("Produk", d.product) +
+        row("Total", rupiah(d.grand_total)) +
+        row("Status", LABELS[d.status] || d.status) +
+        row("Dibuat", date);
+    } catch (err) {
+      result.innerHTML =
+        '<p style="color:#a3bdb0;margin:0">Tidak dapat menghubungi server. Coba lagi.</p>';
+    }
+  });
+
+  loadLive(zuCurrentGame);
+})();

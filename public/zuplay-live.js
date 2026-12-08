@@ -156,7 +156,7 @@
         alert(j.message || "Gagal membuat pesanan.");
       } else {
         var d = j.data;
-        var idInput = document.getElementById("zuTransactionId");
+        try { localStorage.setItem("zuplay_last_order", d.order_number); } catch (e) {}         if (d.payment_url) {           window.location.href = d.payment_url;           return;         }         var idInput = document.getElementById("zuTransactionId");
         if (idInput) idInput.value = d.order_number;
         alert(
           "Pesanan dibuat.\n" +

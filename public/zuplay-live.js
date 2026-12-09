@@ -222,5 +222,5 @@
     }
   });
 
-  loadLive(zuCurrentGame);
+  loadLive(zuCurrentGame); var zuFooter = document.createElement("div"); zuFooter.style.cssText = "text-align:center;padding:20px 16px 32px;font-size:13px;color:#8fb8a2"; zuFooter.innerHTML = '<a href="/kebijakan.html#syarat" style="color:#3ddc97">Syarat &amp; Ketentuan</a> · <a href="/kebijakan.html#privasi" style="color:#3ddc97">Kebijakan Privasi</a> · <a href="/kebijakan.html#refund" style="color:#3ddc97">Pengembalian Dana</a>'; document.body.appendChild(zuFooter);
 })();

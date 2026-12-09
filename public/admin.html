@@ -6,143 +6,379 @@
 <meta name="robots" content="noindex,nofollow">
 <title>ZuPlay Admin</title>
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: #07140e; color: #e8f5ee; padding: 16px; }
-  h1 { font-size: 20px; margin: 0 0 12px; }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-  input { flex: 1; min-width: 200px; padding: 10px; border-radius: 8px; border: 1px solid #2a5a42; background: #0d2318; color: #e8f5ee; }
-  button { padding: 10px 16px; border: 0; border-radius: 8px; background: #3ddc97; color: #06210f; font-weight: 700; cursor: pointer; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
-  .stat { background: #0d2318; border: 1px solid #1d4a34; border-radius: 10px; padding: 10px; }
-  .stat span { display: block; color: #8fb8a2; font-size: 12px; }
-  .stat strong { font-size: 18px; }
-  .wrap { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; min-width: 800px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1d4a34; font-size: 13px; white-space: nowrap; }
-  th { color: #8fb8a2; }
-  .msg { color: #ffb4b4; margin: 8px 0; min-height: 18px; }
+  :root { --hijau:#16a34a; --hitam:#0b0f0d; --abu:#6b7a72; --garis:#e3e9e5; --bg:#f4f7f5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--hitam); }
+  header { position:sticky; top:0; z-index:5; background:var(--hitam); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:12px 16px; }
+  header b { font-size:18px; }
+  header b span { color:#4ade80; }
+  main { max-width:960px; margin:0 auto; padding:14px 14px 40px; }
+  .card { background:#fff; border:1px solid var(--garis); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .abu { color:var(--abu); font-size:13px; }
+  .btn { border:0; border-radius:10px; padding:11px 16px; font-weight:700; cursor:pointer; background:var(--hijau); color:#fff; font-size:14px; }
+  .btn.garis { background:#fff; color:var(--hitam); border:1px solid var(--garis); }
+  .btn:disabled { opacity:.6; }
+  input, select { width:100%; padding:11px; border:1px solid var(--garis); border-radius:10px; font-size:15px; background:#fff; color:var(--hitam); }
+  label { display:block; font-size:12px; color:var(--abu); }
+  .login { max-width:380px; margin:40px auto; }
+  .login input { margin:10px 0; }
+  .pesan { color:#b42318; font-size:13px; min-height:18px; margin-top:8px; }
+  .tab { display:flex; gap:8px; margin-bottom:12px; }
+  .tab button { flex:1; padding:11px; border:1px solid var(--garis); background:#fff; border-radius:10px; font-weight:700; font-size:14px; cursor:pointer; color:var(--hitam); }
+  .tab button.aktif { background:var(--hitam); color:#fff; border-color:var(--hitam); }
+  .saldo { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .saldo strong { display:block; font-size:24px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:12px; }
+  .stat { background:#fff; border:1px solid var(--garis); border-radius:14px; padding:12px; }
+  .stat span { display:block; font-size:12px; color:var(--abu); }
+  .stat strong { font-size:19px; }
+  .stat.hijau strong { color:var(--hijau); }
+  .judul { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+  .judul b { font-size:15px; }
+  .mini { display:flex; gap:6px; }
+  .mini button { padding:6px 10px; border:1px solid var(--garis); background:#fff; border-radius:8px; font-size:12px; cursor:pointer; color:var(--hitam); }
+  .mini button.aktif { background:var(--hijau); color:#fff; border-color:var(--hijau); }
+  #chart { display:flex; align-items:flex-end; gap:3px; height:160px; padding-top:8px; }
+  .kol { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; min-width:0; }
+  .bar { flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; gap:1px; }
+  .bar i { display:block; width:45%; min-height:1px; border-radius:3px 3px 0 0; }
+  .bar i.o { background:var(--hijau); }
+  .bar i.u { background:var(--hitam); }
+  .kol small { font-size:9px; color:var(--abu); margin-top:4px; }
+  .filter input, .filter select { margin-bottom:8px; }
+  .baris { display:flex; gap:8px; }
+  .baris > * { flex:1; }
+  .pesanan { background:#fff; border:1px solid var(--garis); border-radius:14px; padding:12px; margin-bottom:10px; }
+  .atas { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .atas b { font-size:14px; word-break:break-all; }
+  .produk { font-size:14px; margin:6px 0 4px; }
+  .rinci { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:8px; font-size:12px; color:var(--abu); }
+  .rinci strong { display:block; color:var(--hitam); font-size:14px; }
+  .badge { font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; white-space:nowrap; }
+  .badge.hijau { background:#dcfce7; color:#166534; }
+  .badge.biru { background:#dbeafe; color:#1e40af; }
+  .badge.amber { background:#fef3c7; color:#92400e; }
+  .badge.merah { background:#fee2e2; color:#991b1b; }
+  .badge.abu { background:#eceff1; color:#455a64; }
+  .kosong { text-align:center; color:var(--abu); padding:24px 0; }
 </style>
 </head>
 <body>
-<h1>ZuPlay Admin: Daftar Pesanan</h1>
+<header>
+  <b>Zu<span>Play</span> Admin</b>
+  <button class="btn garis" id="keluar" hidden>Keluar</button>
+</header>
 
-<div class="bar">
-  <input id="token" type="password" placeholder="Token admin" autocomplete="off">
-  <button id="load">Muat Pesanan</button>
-</div>
+<main>
+  <section id="login" class="card login">
+    <h2 style="margin:0 0 4px">Masuk</h2>
+    <p class="abu" style="margin:0">Masukkan token admin untuk melihat data toko.</p>
+    <input id="token" type="password" placeholder="Token admin" autocomplete="off">
+    <button class="btn" id="masuk" style="width:100%">Masuk</button>
+    <div class="pesan" id="pesanLogin"></div>
+  </section>
 
-<div class="msg" id="msg"></div>
-<div class="stats" id="stats"></div>
+  <section id="app" hidden>
+    <div class="tab">
+      <button class="aktif" data-tab="ringkasan">Ringkasan</button>
+      <button data-tab="pesanan">Pesanan</button>
+    </div>
 
-<div class="wrap">
-  <table>
-    <thead>
-      <tr>
-        <th>Nomor Pesanan</th>
-        <th>Produk</th>
-        <th>ID Tujuan</th>
-        <th>Harga Jual</th>
-        <th>Modal</th>
-        <th>Untung</th>
-        <th>Status</th>
-        <th>Dibuat</th>
-      </tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
-</div>
+    <div id="tab-ringkasan">
+      <div class="card saldo">
+        <div>
+          <span class="abu">Saldo HAYBI</span>
+          <strong id="saldo">-</strong>
+        </div>
+        <button class="btn garis" id="cekSaldo">Cek saldo</button>
+      </div>
+
+      <div class="grid" id="statHariIni"></div>
+      <div class="grid" id="statTotal"></div>
+
+      <div class="card">
+        <div class="judul">
+          <b>Penjualan harian</b>
+          <div class="mini">
+            <button class="aktif" data-hari="7">7 hari</button>
+            <button data-hari="30">30 hari</button>
+          </div>
+        </div>
+        <div id="chart"></div>
+        <p class="abu" id="chartInfo" style="margin:8px 0 0"></p>
+      </div>
+      <button class="btn garis" id="segarkan" style="width:100%">Segarkan ringkasan</button>
+    </div>
+
+    <div id="tab-pesanan" hidden>
+      <div class="card filter">
+        <input id="q" type="search" placeholder="Cari nomor pesanan, produk, atau ID pemain">
+        <select id="status">
+          <option value="">Semua status</option>
+          <option value="menunggu">Menunggu pembayaran</option>
+          <option value="diproses">Diproses</option>
+          <option value="berhasil">Berhasil</option>
+          <option value="gagal">Gagal / batal</option>
+        </select>
+        <div class="baris">
+          <label>Dari tanggal<input type="date" id="dari"></label>
+          <label>Sampai tanggal<input type="date" id="sampai"></label>
+        </div>
+        <div class="baris" style="margin-top:8px">
+          <button class="btn" id="cari">Cari</button>
+          <button class="btn garis" id="atur">Atur ulang</button>
+        </div>
+      </div>
+      <p class="abu" id="infoPesanan"></p>
+      <div id="daftar"></div>
+      <button class="btn garis" id="lagi" style="width:100%" hidden>Muat lebih banyak</button>
+    </div>
+  </section>
+</main>
 
 <script>
   var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
-  var LABELS = {
-    pending: "Menunggu pembayaran",
-    awaiting_payment: "Menunggu pembayaran",
-    paid: "Dibayar",
-    processing: "Diproses",
-    success: "Berhasil",
-    failed: "Gagal",
-    cancelled: "Dibatalkan",
-    expired: "Kedaluwarsa",
-    refunded: "Dikembalikan"
+  var STATUS = {
+    awaiting_payment: ["Menunggu pembayaran", "amber"],
+    pending: ["Menunggu pembayaran", "amber"],
+    paid: ["Dibayar", "biru"],
+    processing: ["Diproses", "biru"],
+    success: ["Berhasil", "hijau"],
+    failed: ["Gagal", "merah"],
+    cancelled: ["Dibatalkan", "merah"],
+    expired: ["Kedaluwarsa", "abu"],
+    refunded: ["Dikembalikan", "abu"]
   };
 
-  function rp(n) {
-    return "Rp " + Number(n || 0).toLocaleString("id-ID");
-  }
+  var token = "";
+  try { token = sessionStorage.getItem("zp_admin") || ""; } catch (e) {}
+  var hari = 7;
+  var tabAktif = "ringkasan";
+  var ps = { offset: 0, limit: 20, total: 0 };
+  var timer = null;
 
+  function $(id) { return document.getElementById(id); }
+  function rp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
   function esc(v) {
     return String(v == null ? "-" : v).replace(/[&<>"']/g, function (ch) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
     });
   }
 
-  function render(data) {
-    var done = data.filter(function (o) { return o.status === "success"; });
-    var omzet = 0;
-    var untung = 0;
-
-    done.forEach(function (o) {
-      omzet += Number(o.grand_total || 0);
-      if (o.modal != null) untung += Number(o.grand_total || 0) - Number(o.modal);
-    });
-
-    document.getElementById("stats").innerHTML =
-      '<div class="stat"><span>Total pesanan</span><strong>' + data.length + "</strong></div>" +
-      '<div class="stat"><span>Berhasil</span><strong>' + done.length + "</strong></div>" +
-      '<div class="stat"><span>Omzet berhasil</span><strong>' + rp(omzet) + "</strong></div>" +
-      '<div class="stat"><span>Untung berhasil</span><strong>' + rp(untung) + "</strong></div>";
-
-    document.getElementById("rows").innerHTML = data.map(function (o) {
-      var target = (o.target_id || "-") + (o.target_server ? " (" + o.target_server + ")" : "");
-      var gain = o.modal != null ? rp(Number(o.grand_total || 0) - Number(o.modal)) : "-";
-      var date = o.created_at
-        ? new Date(String(o.created_at).replace(" ", "T") + "Z").toLocaleString("id-ID")
-        : "-";
-
-      return "<tr>" +
-        "<td>" + esc(o.order_number) + "</td>" +
-        "<td>" + esc(o.product) + "</td>" +
-        "<td>" + esc(target) + "</td>" +
-        "<td>" + rp(o.grand_total) + "</td>" +
-        "<td>" + (o.modal != null ? rp(o.modal) : "-") + "</td>" +
-        "<td>" + gain + "</td>" +
-        "<td>" + esc(LABELS[o.status] || o.status) + "</td>" +
-        "<td>" + esc(date) + "</td>" +
-        "</tr>";
-    }).join("");
+  function tampil(masuk) {
+    $("login").hidden = masuk;
+    $("app").hidden = !masuk;
+    $("keluar").hidden = !masuk;
   }
 
-  async function load() {
-    var token = document.getElementById("token").value.trim();
-    var msg = document.getElementById("msg");
-    msg.textContent = "";
+  function keluar(pesan) {
+    token = "";
+    try { sessionStorage.removeItem("zp_admin"); } catch (e) {}
+    clearInterval(timer);
+    tampil(false);
+    $("pesanLogin").textContent = pesan || "";
+  }
 
-    if (!token) {
+  async function api(path, params) {
+    var qs = params ? "?" + new URLSearchParams(params).toString() : "";
+    var r = await fetch(BACKEND + path + qs, { headers: { "X-Admin-Token": token } });
+    var j = await r.json().catch(function () { return {}; });
+    if (r.status === 401) {
+      keluar("Token salah atau sudah berubah.");
+      throw new Error("401");
+    }
+    return j;
+  }
+
+  function statKotak(label, nilai, hijau) {
+    return '<div class="stat' + (hijau ? " hijau" : "") + '"><span>' + esc(label) + "</span><strong>" + esc(nilai) + "</strong></div>";
+  }
+
+  function renderChart(harian) {
+    var map = {};
+    harian.forEach(function (h) { map[h.tanggal] = h; });
+    var sekarang = Date.now() + 7 * 3600 * 1000;
+    var list = [];
+    for (var i = hari - 1; i >= 0; i--) {
+      var tgl = new Date(sekarang - i * 86400000).toISOString().slice(0, 10);
+      var h = map[tgl] || {};
+      list.push({ tgl: tgl, omzet: h.omzet || 0, untung: h.untung || 0 });
+    }
+    var max = Math.max.apply(null, list.map(function (x) { return x.omzet; }).concat([1]));
+    $("chart").innerHTML = list.map(function (x, idx) {
+      var o = Math.round(x.omzet / max * 100);
+      var u = Math.round(x.untung / max * 100);
+      var label = (hari <= 7 || idx % 5 === 0) ? x.tgl.slice(8) : "";
+      return '<div class="kol" title="' + esc(x.tgl + " | " + rp(x.omzet) + " | untung " + rp(x.untung)) + '">' +
+        '<div class="bar"><i class="o" style="height:' + o + '%"></i><i class="u" style="height:' + u + '%"></i></div>' +
+        "<small>" + label + "</small></div>";
+    }).join("");
+    $("chartInfo").textContent = "Omzet (hijau) dan untung (hitam), " + hari + " hari terakhir. Hanya pesanan berhasil.";
+  }
+
+  function renderRingkasan(d) {
+    $("statHariIni").innerHTML =
+      statKotak("Pesanan berhasil hari ini", d.hari_ini.pesanan) +
+      statKotak("Omzet hari ini", rp(d.hari_ini.omzet)) +
+      statKotak("Untung hari ini", rp(d.hari_ini.untung), true);
+
+    $("statTotal").innerHTML =
+      statKotak("Total pesanan", d.total_pesanan) +
+      statKotak("Berhasil", d.berhasil) +
+      statKotak("Diproses", d.diproses) +
+      statKotak("Menunggu bayar", d.menunggu) +
+      statKotak("Gagal / batal", d.gagal) +
+      statKotak("Omzet", rp(d.omzet)) +
+      statKotak("Modal", rp(d.modal)) +
+      statKotak("Untung", rp(d.untung), true);
+
+    renderChart(d.harian || []);
+  }
+
+  async function muatRingkasan() {
+    var j = await api("/api/admin/summary", { days: hari });
+    if (!j.success) {
+      $("chartInfo").textContent = j.message || "Gagal memuat ringkasan.";
+      return false;
+    }
+    renderRingkasan(j.data);
+    return true;
+  }
+
+  async function muatSaldo() {
+    var el = $("saldo");
+    el.textContent = "Memuat...";
+    try {
+      var j = await api("/api/haybi/balance");
+      var d = j.data || {};
+      var s = d.saldo;
+      if (s === undefined && d.data) s = d.data.saldo;
+      el.textContent = s !== undefined ? rp(s) : (d.pesan || j.message || "Saldo tidak terbaca");
+    } catch (e) {
+      if (e.message !== "401") el.textContent = "Gagal memuat";
+    }
+  }
+
+  function kartu(o) {
+    var st = STATUS[o.status] || [o.status, "abu"];
+    var untung = o.modal != null ? rp(Number(o.grand_total) - Number(o.modal)) : "-";
+    var tujuan = (o.target_id || "-") + (o.target_server ? " (" + o.target_server + ")" : "");
+    var tgl = o.created_at
+      ? new Date(String(o.created_at).replace(" ", "T") + "Z").toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })
+      : "-";
+    return '<div class="pesanan">' +
+      '<div class="atas"><b>' + esc(o.order_number) + '</b><span class="badge ' + st[1] + '">' + esc(st[0]) + "</span></div>" +
+      '<div class="produk">' + esc(o.product) + "</div>" +
+      '<div class="abu">ID tujuan: ' + esc(tujuan) + "<br>" + esc(tgl) + " WIB</div>" +
+      '<div class="rinci">' +
+        "<div>Harga jual<strong>" + rp(o.grand_total) + "</strong></div>" +
+        "<div>Modal<strong>" + (o.modal != null ? rp(o.modal) : "-") + "</strong></div>" +
+        "<div>Untung<strong>" + untung + "</strong></div>" +
+      "</div></div>";
+  }
+
+  async function muatPesanan(reset) {
+    if (reset) {
+      ps.offset = 0;
+      $("daftar").innerHTML = "";
+    }
+    var params = { limit: ps.limit, offset: ps.offset };
+    var q = $("q").value.trim();
+    var s = $("status").value;
+    var f = $("dari").value;
+    var t = $("sampai").value;
+    if (q) params.q = q;
+    if (s) params.status = s;
+    if (f) params.from = f;
+    if (t) params.to = t;
+
+    var j = await api("/api/admin/orders", params);
+    if (!j.success) {
+      $("infoPesanan").textContent = j.message || "Gagal memuat pesanan.";
+      return;
+    }
+    ps.total = j.total;
+    ps.offset += j.data.length;
+    $("daftar").insertAdjacentHTML("beforeend", j.data.map(kartu).join(""));
+    $("infoPesanan").textContent = ps.total + " pesanan ditemukan";
+    $("lagi").hidden = ps.offset >= ps.total;
+    if (reset && !j.data.length) {
+      $("daftar").innerHTML = '<div class="kosong">Tidak ada pesanan yang cocok.</div>';
+    }
+  }
+
+  function pindahTab(nama) {
+    tabAktif = nama;
+    $("tab-ringkasan").hidden = nama !== "ringkasan";
+    $("tab-pesanan").hidden = nama !== "pesanan";
+    document.querySelectorAll(".tab button").forEach(function (b) {
+      b.classList.toggle("aktif", b.getAttribute("data-tab") === nama);
+    });
+  }
+
+  function mulaiAuto() {
+    clearInterval(timer);
+    timer = setInterval(function () {
+      if (document.hidden || $("app").hidden || tabAktif !== "ringkasan") return;
+      muatRingkasan().catch(function () {});
+    }, 30000);
+  }
+
+  async function masuk() {
+    var t = $("token").value.trim() || token;
+    var msg = $("pesanLogin");
+    msg.textContent = "";
+    if (!t) {
       msg.textContent = "Isi token admin dulu.";
       return;
     }
-
+    token = t;
     try {
-      var r = await fetch(BACKEND + "/api/admin/orders", {
-        headers: { "X-Admin-Token": token }
-      });
-      var j = await r.json();
-
-      if (!j.success) {
-        msg.textContent = j.message || "Gagal memuat data.";
+      var ok = await muatRingkasan();
+      if (!ok) {
+        msg.textContent = "Tidak dapat memuat data. Coba lagi sebentar lagi.";
         return;
       }
-
-      render(j.data);
+      try { sessionStorage.setItem("zp_admin", token); } catch (e) {}
+      $("token").value = "";
+      tampil(true);
+      muatSaldo();
+      muatPesanan(true);
+      mulaiAuto();
     } catch (e) {
-      msg.textContent = "Tidak dapat menghubungi server.";
+      if (e.message !== "401") msg.textContent = "Tidak dapat menghubungi server.";
     }
   }
 
-  document.getElementById("load").addEventListener("click", load);
-  document.getElementById("token").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") load();
+  $("masuk").addEventListener("click", masuk);
+  $("token").addEventListener("keydown", function (e) { if (e.key === "Enter") masuk(); });
+  $("keluar").addEventListener("click", function () { keluar(""); });
+  $("cekSaldo").addEventListener("click", muatSaldo);
+  $("segarkan").addEventListener("click", function () { muatRingkasan().catch(function () {}); });
+  $("cari").addEventListener("click", function () { muatPesanan(true).catch(function () {}); });
+  $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") muatPesanan(true).catch(function () {}); });
+  $("lagi").addEventListener("click", function () { muatPesanan(false).catch(function () {}); });
+  $("atur").addEventListener("click", function () {
+    $("q").value = "";
+    $("status").value = "";
+    $("dari").value = "";
+    $("sampai").value = "";
+    muatPesanan(true).catch(function () {});
   });
+
+  document.querySelectorAll(".tab button").forEach(function (b) {
+    b.addEventListener("click", function () { pindahTab(b.getAttribute("data-tab")); });
+  });
+
+  document.querySelectorAll(".mini button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      hari = Number(b.getAttribute("data-hari"));
+      document.querySelectorAll(".mini button").forEach(function (x) { x.classList.toggle("aktif", x === b); });
+      muatRingkasan().catch(function () {});
+    });
+  });
+
+  if (token) masuk();
 </script>
 </body>
 </html>

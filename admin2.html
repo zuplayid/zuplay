@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/logo.png">
+<title>ZuPlay Admin</title>
+<style>
+  :root { --hijau:#00cc77; --hijau2:#00f0a0; --hijaut:#d6fbe9; --hitam:#0b1210; --sisi:#07110c; --abu:#6b7a72; --garis:#e1e9e4; --bg:#f2f6f4; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--hitam); }
+  button { font-family:inherit; }
+
+  #side { position:fixed; top:0; left:0; bottom:0; width:250px; background:var(--sisi); color:#c8d6cf; overflow-y:auto; z-index:30; transition:transform .2s; }
+  .brand { padding:14px; border-bottom:1px solid #16261d; }
+  .logoBox { background:#fff; border-radius:14px; padding:8px 10px; display:flex; align-items:center; justify-content:center; }
+  .logoBox img { width:100%; max-width:170px; height:auto; display:block; }
+  .brand small { display:block; text-align:center; color:#7f948a; font-size:11px; letter-spacing:.16em; margin-top:8px; }
+  nav { padding:10px; }
+  .grp { font-size:11px; letter-spacing:.1em; color:#6f8379; margin:16px 10px 6px; }
+  nav a { display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:10px; color:#c8d6cf; font-size:14px; cursor:pointer; margin-bottom:2px; }
+  nav a:hover { background:#10231a; }
+  nav a.on { background:linear-gradient(90deg,var(--hijau2),var(--hijau)); color:#03200f; font-weight:800; }
+  nav a.soon { opacity:.55; cursor:default; }
+  nav a.soon:hover { background:transparent; }
+  nav a em { margin-left:auto; font-style:normal; font-size:10px; background:#16261d; padding:2px 7px; border-radius:999px; color:#9fb3a8; }
+  #over { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:25; }
+
+  #main { margin-left:250px; min-height:100vh; }
+  .top { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--garis); display:flex; align-items:center; gap:10px; padding:10px 16px; }
+  #burger { display:none; border:1px solid var(--garis); background:#fff; border-radius:10px; width:40px; height:40px; font-size:18px; cursor:pointer; }
+  .top h1 { font-size:17px; margin:0; white-space:nowrap; }
+  .cari { flex:1; max-width:360px; margin-left:8px; }
+  .cari input { width:100%; padding:9px 12px; border:1px solid var(--garis); border-radius:10px; font-size:14px; background:var(--bg); }
+  .kanan { margin-left:auto; display:flex; align-items:center; gap:8px; }
+  .chip { background:var(--hijaut); color:#03502a; padding:8px 12px; border-radius:10px; font-size:13px; font-weight:800; border:0; cursor:pointer; white-space:nowrap; }
+  .tombol { border:0; border-radius:10px; padding:10px 16px; font-weight:800; cursor:pointer; background:var(--hijau); color:#03200f; font-size:14px; }
+  .tombol.garis { background:#fff; color:var(--hitam); border:1px solid var(--garis); font-weight:700; }
+  .tombol:disabled { opacity:.6; }
+
+  .content { padding:16px; max-width:1240px; margin:0 auto; }
+  .sambut { background:linear-gradient(120deg,#05150d 0%,#0a3a22 55%,#00a862 100%); color:#fff; border-radius:16px; padding:18px 20px; margin-bottom:14px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }
+  .sambut h2 { margin:0 0 4px; font-size:22px; }
+  .sambut p { margin:0; color:#b9ecd2; font-size:14px; }
+  .sambut .jam { text-align:right; font-size:13px; color:#b9ecd2; }
+  .sambut .jam b { display:block; font-size:22px; color:#fff; }
+  .kartu { background:#fff; border:1px solid var(--garis); border-radius:14px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+  .kpi { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:14px; }
+  .k { display:flex; gap:12px; align-items:center; }
+  .ik { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex:none; }
+  .ik.h { background:var(--hijaut); } .ik.b { background:#dbeafe; } .ik.a { background:#fef3c7; } .ik.m { background:#fee2e2; }
+  .k span { display:block; font-size:12px; color:var(--abu); }
+  .k strong { font-size:20px; }
+  .dua { display:grid; grid-template-columns:2fr 1fr; gap:14px; margin-bottom:14px; }
+  .judul { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .judul b { font-size:15px; }
+  .abu { color:var(--abu); font-size:13px; }
+  .mini { display:flex; gap:6px; }
+  .mini button { padding:6px 12px; border:1px solid var(--garis); background:#fff; border-radius:8px; font-size:12px; cursor:pointer; color:var(--hitam); }
+  .mini button.on { background:var(--hijau); color:#03200f; border-color:var(--hijau); font-weight:800; }
+  #grafik svg { width:100%; height:auto; display:block; }
+  .donut { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  #cincin { width:150px; height:150px; border-radius:50%; position:relative; }
+  #cincin::after { content:""; position:absolute; inset:28px; background:#fff; border-radius:50%; }
+  #cincinTengah { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:1; }
+  #cincinTengah strong { font-size:22px; } #cincinTengah span { font-size:11px; color:var(--abu); }
+  .legend { width:100%; font-size:13px; }
+  .legend div { display:flex; justify-content:space-between; padding:4px 0; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; }
+
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:12px; color:var(--abu); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--garis); white-space:nowrap; }
+  td { padding:11px 10px; border-bottom:1px solid #eef3f0; font-size:13px; }
+  .wrap { overflow-x:auto; }
+  .badge { font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; white-space:nowrap; display:inline-block; }
+  .badge.hijau { background:var(--hijaut); color:#03502a; } .badge.biru { background:#dbeafe; color:#1e40af; }
+  .badge.amber { background:#fef3c7; color:#92400e; } .badge.merah { background:#fee2e2; color:#991b1b; } .badge.abu { background:#eceff1; color:#455a64; }
+  .pesanan { border:1px solid var(--garis); border-radius:12px; padding:12px; margin-bottom:10px; background:#fff; }
+  .atas { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .atas b { font-size:14px; word-break:break-all; }
+  .produk { font-size:14px; margin:6px 0 4px; }
+  .rinci { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; font-size:12px; color:var(--abu); }
+  .rinci strong { display:block; color:var(--hitam); font-size:14px; }
+
+  .filter { display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto auto; gap:8px; align-items:end; }
+  .filter label { font-size:12px; color:var(--abu); display:block; }
+  .filter input, .filter select { width:100%; padding:10px; border:1px solid var(--garis); border-radius:10px; font-size:14px; background:#fff; color:var(--hitam); }
+
+  #login { max-width:380px; margin:8vh auto; padding:0 16px; text-align:center; }
+  #login img { width:220px; max-width:70%; height:auto; margin-bottom:6px; }
+  #login .kartu { text-align:left; }
+  #login input { width:100%; padding:12px; border:1px solid var(--garis); border-radius:10px; font-size:15px; margin:10px 0; }
+  .pesan { color:#b42318; font-size:13px; min-height:18px; margin-top:8px; }
+  .kosong { text-align:center; color:var(--abu); padding:24px 0; }
+  #toast { position:fixed; top:70px; right:16px; z-index:50; background:var(--hitam); color:#fff; border-left:4px solid var(--hijau2); padding:12px 16px; border-radius:10px; font-size:14px; max-width:300px; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+
+  @media (max-width:899px) {
+    #side { transform:translateX(-100%); } #side.buka { transform:none; }
+    #main { margin-left:0; } #burger { display:inline-flex; align-items:center; justify-content:center; }
+    .dua { grid-template-columns:1fr; } .only-desk { display:none !important; }
+    .filter { grid-template-columns:1fr 1fr; } .filter .penuh { grid-column:1 / -1; }
+    .cari { display:none; } .sambut .jam { text-align:left; }
+    .chip { font-size:12px; padding:8px 10px; }
+  }
+  @media (min-width:900px) { #over { display:none !important; } .only-mob { display:none !important; } }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <img src="/logo.png" alt="ZuPlay">
+  <div class="kartu">
+    <h2 style="margin:0 0 4px">Masuk Admin</h2>
+    <p class="abu" style="margin:0">Masukkan token admin untuk masuk.</p>
+    <input id="token" type="password" placeholder="Token admin" autocomplete="off">
+    <button class="tombol" id="masuk" style="width:100%">Masuk</button>
+    <div class="pesan" id="pesanLogin"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div id="over" hidden></div>
+  <aside id="side">
+    <div class="brand">
+      <div class="logoBox"><img src="/logo.png" alt="ZuPlay"></div>
+      <small>ADMIN PANEL</small>
+    </div>
+    <nav>
+      <p class="grp">UTAMA</p>
+      <a data-page="dashboard" class="on">📊 Dashboard</a>
+      <a data-page="pesanan">🧾 Pesanan</a>
+      <p class="grp">SEGERA</p>
+      <a class="soon">🏷️ Produk &amp; Harga <em>Segera</em></a>
+      <a class="soon">🎟️ Promo &amp; Voucher <em>Segera</em></a>
+      <a class="soon">🔔 Notifikasi <em>Segera</em></a>
+      <a class="soon">🖼️ Konten Website <em>Segera</em></a>
+      <a class="soon">💳 Pembayaran <em>Segera</em></a>
+      <a class="soon">📈 Laporan <em>Segera</em></a>
+      <a class="soon">⚙️ Sistem <em>Segera</em></a>
+    </nav>
+  </aside>
+
+  <div id="main">
+    <div class="top">
+      <button id="burger">☰</button>
+      <h1 id="judul">Dashboard</h1>
+      <div class="cari"><input id="cariGlobal" type="search" placeholder="Cari nomor pesanan, produk, ID pemain"></div>
+      <div class="kanan">
+        <button class="chip" id="saldoChip" title="Klik untuk cek saldo">Saldo HAYBI: -</button>
+        <button class="tombol garis" id="keluar">Keluar</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <section id="page-dashboard">
+        <div class="sambut" id="sambut"></div>
+        <div class="kpi" id="kpi"></div>
+        <div class="dua">
+          <div class="kartu">
+            <div class="judul">
+              <b>Penjualan harian</b>
+              <div class="mini" id="periode">
+                <button data-h="7" class="on">7 hari</button>
+                <button data-h="30">30 hari</button>
+                <button data-h="90">90 hari</button>
+              </div>
+            </div>
+            <div id="grafik"></div>
+            <p class="abu" id="grafikInfo" style="margin:8px 0 0"></p>
+          </div>
+          <div class="kartu">
+            <div class="judul"><b>Status pesanan</b></div>
+            <div class="donut">
+              <div id="cincin"><div id="cincinTengah"><strong id="cincinTotal">0</strong><span>pesanan</span></div></div>
+              <div class="legend" id="legend"></div>
+            </div>
+          </div>
+        </div>
+        <div class="kartu">
+          <div class="judul"><b>Pesanan terbaru</b><button class="tombol garis" id="keSemua">Lihat semua</button></div>
+          <div id="terbaru"></div>
+        </div>
+      </section>
+
+      <section id="page-pesanan" hidden>
+        <div class="kartu" style="margin-bottom:14px">
+          <div class="filter">
+            <div class="penuh"><label>Cari</label><input id="q" type="search" placeholder="Nomor pesanan, produk, atau ID pemain"></div>
+            <div><label>Status</label>
+              <select id="status">
+                <option value="">Semua status</option>
+                <option value="menunggu">Menunggu pembayaran</option>
+                <option value="diproses">Diproses</option>
+                <option value="berhasil">Berhasil</option>
+                <option value="gagal">Gagal / batal</option>
+              </select>
+            </div>
+            <div><label>Dari tanggal</label><input type="date" id="dari"></div>
+            <div><label>Sampai tanggal</label><input type="date" id="sampai"></div>
+            <button class="tombol" id="cari">Cari</button>
+            <button class="tombol garis" id="atur">Atur ulang</button>
+          </div>
+        </div>
+        <p class="abu" id="infoPesanan"></p>
+        <div class="kartu"><div id="daftar"></div></div>
+        <button class="tombol garis" id="lagi" style="width:100%;margin-top:10px" hidden>Muat lebih banyak</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<script>
+  var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
+  var NAMA = "Zull"; /* ganti nama sapaan di sini */
+  var STATUS = {
+    awaiting_payment: ["Menunggu pembayaran","amber"], pending: ["Menunggu pembayaran","amber"],
+    paid: ["Dibayar","biru"], processing: ["Diproses","biru"], success: ["Berhasil","hijau"],
+    failed: ["Gagal","merah"], cancelled: ["Dibatalkan","merah"], expired: ["Kedaluwarsa","abu"], refunded: ["Dikembalikan","abu"]
+  };
+  var token = "";
+  try { token = sessionStorage.getItem("zp_admin") || ""; } catch (e) {}
+  var hari = 7, halaman = "dashboard", ps = { offset:0, limit:20, total:0 }, timer = null, terakhir = null;
+
+  function $(id) { return document.getElementById(id); }
+  function rp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
+  function kecil(n) { n = Number(n); return n >= 1e6 ? (n/1e6).toFixed(1).replace(".0","") + "jt" : n >= 1e3 ? Math.round(n/1e3) + "rb" : String(n); }
+  function esc(v) { return String(v == null ? "-" : v).replace(/[&<>"']/g, function (c) { return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
+  function waktu(s) { return s ? new Date(String(s).replace(" ","T") + "Z").toLocaleString("id-ID", { timeZone:"Asia/Jakarta" }) : "-"; }
+
+  /* Sambutan sesuai jam Surabaya (WIB) */
+  function jamWIB() {
+    var s = new Intl.DateTimeFormat("en-GB", { timeZone:"Asia/Jakarta", hour:"2-digit", hourCycle:"h23" }).format(new Date());
+    return parseInt(s, 10);
+  }
+  function sapa() {
+    var j = jamWIB();
+    if (j >= 4 && j < 11) return ["Selamat pagi", "🌅"];
+    if (j >= 11 && j < 15) return ["Selamat siang", "☀️"];
+    if (j >= 15 && j < 18) return ["Selamat sore", "🌇"];
+    return ["Selamat malam", "🌙"];
+  }
+  function renderSambut() {
+    var s = sapa(), d = new Date();
+    var tgl = d.toLocaleDateString("id-ID", { timeZone:"Asia/Jakarta", weekday:"long", day:"numeric", month:"long", year:"numeric" });
+    var jam = d.toLocaleTimeString("id-ID", { timeZone:"Asia/Jakarta", hour:"2-digit", minute:"2-digit" });
+    var ringkas = "Selamat datang kembali di panel admin ZuPlay.";
+    if (terakhir) ringkas += " Hari ini: " + terakhir.hari_ini.pesanan + " pesanan berhasil, untung " + rp(terakhir.hari_ini.untung) + ".";
+    $("sambut").innerHTML = "<div><h2>" + s[1] + " " + s[0] + ", " + esc(NAMA) + "!</h2><p>" + esc(ringkas) + '</p></div><div class="jam"><b>' + esc(jam) + " WIB</b>" + esc(tgl) + " · Surabaya</div>";
+  }
+  function toast(teks) {
+    var t = $("toast"); t.textContent = teks; t.hidden = false;
+    setTimeout(function () { t.hidden = true; }, 4500);
+  }
+
+  function tampil(masuk) { $("login").hidden = masuk; $("app").hidden = !masuk; }
+  function keluar(pesan) {
+    token = ""; try { sessionStorage.removeItem("zp_admin"); } catch (e) {}
+    clearInterval(timer); tampil(false); $("pesanLogin").textContent = pesan || "";
+  }
+  async function api(path, params) {
+    var qs = params ? "?" + new URLSearchParams(params).toString() : "";
+    var r = await fetch(BACKEND + path + qs, { headers: { "X-Admin-Token": token } });
+    var j = await r.json().catch(function () { return {}; });
+    if (r.status === 401) { keluar("Token salah atau sudah berubah."); throw new Error("401"); }
+    return j;
+  }
+
+  function kpi(ikon, kelas, label, nilai) {
+    return '<div class="kartu k"><div class="ik ' + kelas + '">' + ikon + '</div><div><span>' + esc(label) + "</span><strong>" + esc(nilai) + "</strong></div></div>";
+  }
+
+  function gambarGrafik(harian) {
+    var map = {}; harian.forEach(function (h) { map[h.tanggal] = h; });
+    var skrg = Date.now() + 7 * 3600 * 1000, list = [];
+    for (var i = hari - 1; i >= 0; i--) {
+      var t = new Date(skrg - i * 86400000).toISOString().slice(0, 10), h = map[t] || {};
+      list.push({ t: t, o: h.omzet || 0, u: h.untung || 0 });
+    }
+    var m = Math.max.apply(null, list.map(function (x) { return x.o; }).concat([1]));
+    var p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p;
+    var max = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+    var W = 640, H = 230, pl = 46, pr = 12, pt = 14, pb = 26, iw = W - pl - pr, ih = H - pt - pb, n = list.length;
+    function x(i) { return pl + (n === 1 ? iw / 2 : i * iw / (n - 1)); }
+    function y(v) { return pt + ih - (v / max) * ih; }
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg">';
+    for (var g = 0; g <= 4; g++) {
+      var v = max * g / 4, yy = y(v);
+      s += '<line x1="' + pl + '" y1="' + yy + '" x2="' + (W - pr) + '" y2="' + yy + '" stroke="#e1e9e4"/>';
+      s += '<text x="' + (pl - 6) + '" y="' + (yy + 4) + '" font-size="10" text-anchor="end" fill="#6b7a72">' + kecil(v) + "</text>";
+    }
+    var area = "M" + x(0) + "," + y(0), lineO = "", lineU = "";
+    list.forEach(function (d, i) { lineO += (i ? " " : "") + x(i) + "," + y(d.o); lineU += (i ? " " : "") + x(i) + "," + y(d.u); area += " L" + x(i) + "," + y(d.o); });
+    area += " L" + x(n - 1) + "," + y(0) + " Z";
+    s += '<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00cc77" stop-opacity=".4"/><stop offset="100%" stop-color="#00cc77" stop-opacity="0"/></linearGradient></defs>';
+    s += '<path d="' + area + '" fill="url(#gr)"/><polyline points="' + lineO + '" fill="none" stroke="#00cc77" stroke-width="2.5"/>';
+    s += '<polyline points="' + lineU + '" fill="none" stroke="#0b1210" stroke-width="2"/>';
+    var k = Math.ceil(n / 7);
+    list.forEach(function (d, i) {
+      s += '<circle cx="' + x(i) + '" cy="' + y(d.o) + '" r="3.5" fill="#00cc77"><title>' + esc(d.t + " | omzet " + rp(d.o) + " | untung " + rp(d.u)) + "</title></circle>";
+      if (i % k === 0 || i === n - 1) s += '<text x="' + x(i) + '" y="' + (H - 8) + '" font-size="10" text-anchor="middle" fill="#6b7a72">' + d.t.slice(8) + "/" + d.t.slice(5, 7) + "</text>";
+    });
+    $("grafik").innerHTML = s + "</svg>";
+    $("grafikInfo").textContent = "Omzet (hijau) dan untung (hitam), " + hari + " hari terakhir. Hanya pesanan berhasil.";
+  }
+
+  function cincin(d) {
+    var seg = [["Berhasil", d.berhasil, "#00cc77"], ["Diproses", d.diproses, "#2563eb"], ["Menunggu bayar", d.menunggu, "#f59e0b"], ["Gagal / batal", d.gagal, "#9ca3af"]];
+    var total = seg.reduce(function (a, x) { return a + x[1]; }, 0), akum = 0, stops = [];
+    seg.forEach(function (x) { if (!x[1]) return; var a = akum / total * 360; akum += x[1]; stops.push(x[2] + " " + a + "deg " + (akum / total * 360) + "deg"); });
+    $("cincin").style.background = total ? "conic-gradient(" + stops.join(",") + ")" : "#e1e9e4";
+    $("cincinTotal").textContent = total;
+    $("legend").innerHTML = seg.map(function (x) { return '<div><span><i style="background:' + x[2] + '"></i>' + x[0] + "</span><b>" + x[1] + "</b></div>"; }).join("");
+  }
+
+  function baris(o) {
+    var st = STATUS[o.status] || [o.status, "abu"];
+    return "<tr><td><b>" + esc(o.order_number) + "</b><br><span class='abu'>" + esc(waktu(o.created_at)) + "</span></td><td>" + esc(o.product) + "</td><td>" + rp(o.grand_total) + "</td><td><span class='badge " + st[1] + "'>" + esc(st[0]) + "</span></td></tr>";
+  }
+  function barisPenuh(o) {
+    var st = STATUS[o.status] || [o.status, "abu"], tujuan = (o.target_id || "-") + (o.target_server ? " (" + o.target_server + ")" : "");
+    var untung = o.modal != null ? rp(Number(o.grand_total) - Number(o.modal)) : "-";
+    return "<tr><td><b>" + esc(o.order_number) + "</b></td><td>" + esc(o.product) + "</td><td>" + esc(tujuan) + "</td><td>" + rp(o.grand_total) + "</td><td>" + (o.modal != null ? rp(o.modal) : "-") + "</td><td><b style='color:#00a862'>" + untung + "</b></td><td><span class='badge " + st[1] + "'>" + esc(st[0]) + "</span></td><td>" + esc(waktu(o.created_at)) + "</td></tr>";
+  }
+  function kartuMob(o) {
+    var st = STATUS[o.status] || [o.status, "abu"], tujuan = (o.target_id || "-") + (o.target_server ? " (" + o.target_server + ")" : "");
+    var untung = o.modal != null ? rp(Number(o.grand_total) - Number(o.modal)) : "-";
+    return '<div class="pesanan"><div class="atas"><b>' + esc(o.order_number) + '</b><span class="badge ' + st[1] + '">' + esc(st[0]) + '</span></div><div class="produk">' + esc(o.product) + '</div><div class="abu">ID tujuan: ' + esc(tujuan) + "<br>" + esc(waktu(o.created_at)) + ' WIB</div><div class="rinci"><div>Harga jual<strong>' + rp(o.grand_total) + "</strong></div><div>Modal<strong>" + (o.modal != null ? rp(o.modal) : "-") + "</strong></div><div>Untung<strong>" + untung + "</strong></div></div></div>";
+  }
+
+  async function muatRingkasan() {
+    var j = await api("/api/admin/summary", { days: hari });
+    if (!j.success) { $("grafikInfo").textContent = j.message || "Gagal memuat ringkasan."; return false; }
+    var d = j.data; terakhir = d;
+    $("kpi").innerHTML =
+      kpi("🧾", "b", "Total pesanan", d.total_pesanan) + kpi("✅", "h", "Berhasil", d.berhasil) +
+      kpi("💰", "h", "Omzet", rp(d.omzet)) + kpi("📈", "h", "Untung", rp(d.untung)) +
+      kpi("📅", "a", "Omzet hari ini", rp(d.hari_ini.omzet)) + kpi("🏁", "a", "Untung hari ini", rp(d.hari_ini.untung)) +
+      kpi("⏳", "a", "Menunggu bayar", d.menunggu) + kpi("⚠️", "m", "Gagal / batal", d.gagal);
+    gambarGrafik(d.harian || []); cincin(d); renderSambut();
+    return true;
+  }
+  async function muatTerbaru() {
+    var j = await api("/api/admin/orders", { limit: 6, offset: 0 });
+    if (!j.success) return;
+    $("terbaru").innerHTML = j.data.length
+      ? '<div class="wrap"><table><thead><tr><th>Pesanan</th><th>Produk</th><th>Total</th><th>Status</th></tr></thead><tbody>' + j.data.map(baris).join("") + "</tbody></table></div>"
+      : '<div class="kosong">Belum ada pesanan.</div>';
+  }
+  async function muatSaldo() {
+    var el = $("saldoChip"); el.textContent = "Saldo HAYBI: memuat...";
+    try {
+      var j = await api("/api/haybi/balance"), d = j.data || {}, s = d.saldo;
+      if (s === undefined && d.data) s = d.data.saldo;
+      el.textContent = "Saldo HAYBI: " + (s !== undefined ? rp(s) : "tidak terbaca");
+    } catch (e) { if (e.message !== "401") el.textContent = "Saldo HAYBI: gagal"; }
+  }
+
+  async function muatPesanan(reset) {
+    if (reset) { ps.offset = 0; $("daftar").innerHTML = ""; }
+    var p = { limit: ps.limit, offset: ps.offset };
+    if ($("q").value.trim()) p.q = $("q").value.trim();
+    if ($("status").value) p.status = $("status").value;
+    if ($("dari").value) p.from = $("dari").value;
+    if ($("sampai").value) p.to = $("sampai").value;
+    var j = await api("/api/admin/orders", p);
+    if (!j.success) { $("infoPesanan").textContent = j.message || "Gagal memuat pesanan."; return; }
+    ps.total = j.total; ps.offset += j.data.length;
+    if (reset) {
+      $("daftar").innerHTML = '<div class="only-desk wrap"><table><thead><tr><th>Pesanan</th><th>Produk</th><th>ID tujuan</th><th>Harga jual</th><th>Modal</th><th>Untung</th><th>Status</th><th>Dibuat</th></tr></thead><tbody id="tb"></tbody></table></div><div class="only-mob" id="mob"></div>';
+    }
+    if ($("tb")) $("tb").insertAdjacentHTML("beforeend", j.data.map(barisPenuh).join(""));
+    if ($("mob")) $("mob").insertAdjacentHTML("beforeend", j.data.map(kartuMob).join(""));
+    $("infoPesanan").textContent = ps.total + " pesanan ditemukan";
+    $("lagi").hidden = ps.offset >= ps.total;
+    if (reset && !j.data.length) $("daftar").innerHTML = '<div class="kosong">Tidak ada pesanan yang cocok.</div>';
+  }
+
+  function ke(nama) {
+    halaman = nama;
+    $("page-dashboard").hidden = nama !== "dashboard"; $("page-pesanan").hidden = nama !== "pesanan";
+    $("judul").textContent = nama === "dashboard" ? "Dashboard" : "Pesanan";
+    document.querySelectorAll("nav a[data-page]").forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-page") === nama); });
+    $("side").classList.remove("buka"); $("over").hidden = true;
+    if (nama === "pesanan" && !$("daftar").innerHTML) muatPesanan(true).catch(function () {});
+  }
+
+  async function masuk(manual) {
+    var t = $("token").value.trim() || token, msg = $("pesanLogin"); msg.textContent = "";
+    if (!t) { msg.textContent = "Isi token admin dulu."; return; }
+    token = t;
+    try {
+      if (!(await muatRingkasan())) { msg.textContent = "Tidak dapat memuat data. Coba lagi."; return; }
+      try { sessionStorage.setItem("zp_admin", token); } catch (e) {}
+      $("token").value = ""; tampil(true); muatSaldo(); muatTerbaru(); renderSambut();
+      if (manual) { var s = sapa(); toast(s[1] + " " + s[0] + ", " + NAMA + "! Selamat datang kembali."); }
+      clearInterval(timer);
+      timer = setInterval(function () {
+        renderSambut();
+        if (!document.hidden && halaman === "dashboard") { muatRingkasan().catch(function () {}); muatTerbaru().catch(function () {}); }
+      }, 30000);
+    } catch (e) { if (e.message !== "401") msg.textContent = "Tidak dapat menghubungi server."; }
+  }
+
+  $("masuk").addEventListener("click", function () { masuk(true); });
+  $("token").addEventListener("keydown", function (e) { if (e.key === "Enter") masuk(true); });
+  $("keluar").addEventListener("click", function () { keluar(""); });
+  $("saldoChip").addEventListener("click", muatSaldo);
+  $("burger").addEventListener("click", function () { $("side").classList.add("buka"); $("over").hidden = false; });
+  $("over").addEventListener("click", function () { $("side").classList.remove("buka"); $("over").hidden = true; });
+  $("keSemua").addEventListener("click", function () { ke("pesanan"); });
+  document.querySelectorAll("nav a[data-page]").forEach(function (a) { a.addEventListener("click", function () { ke(a.getAttribute("data-page")); }); });
+  document.querySelectorAll("#periode button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      hari = Number(b.getAttribute("data-h"));
+      document.querySelectorAll("#periode button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      muatRingkasan().catch(function () {});
+    });
+  });
+  $("cari").addEventListener("click", function () { muatPesanan(true).catch(function () {}); });
+  $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") muatPesanan(true).catch(function () {}); });
+  $("lagi").addEventListener("click", function () { muatPesanan(false).catch(function () {}); });
+  $("atur").addEventListener("click", function () { $("q").value = ""; $("status").value = ""; $("dari").value = ""; $("sampai").value = ""; muatPesanan(true).catch(function () {}); });
+  $("cariGlobal").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { $("q").value = $("cariGlobal").value.trim(); ke("pesanan"); muatPesanan(true).catch(function () {}); }
+  });
+
+  if (token) masuk(false);
+</script>
+</body>
+</html>

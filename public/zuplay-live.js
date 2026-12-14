@@ -147,7 +147,7 @@
           product_code: product.code,
           target_id: userId,
           target_server: server,
-          payment_method: method
+          payment_method: method, promo_code: (document.getElementById("zuPromo") || { value: "" }).value.trim()
         })
       });
       var j = await res.json();

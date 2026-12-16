@@ -63,7 +63,7 @@
     if (!el || box.contains(el)) return;
     var teks = (el.textContent || "").trim().toLowerCase();
     OPS.forEach(function (o) {
-      if (teks === NAMA[o].toLowerCase()) { e.preventDefault(); e.stopPropagation(); bukaMenu(o); }
+      if (teks.indexOf(NAMA[o].toLowerCase()) !== -1 && teks.length < 60) { e.preventDefault(); e.stopPropagation(); bukaMenu(o); }
     });
   }, true);
 })();

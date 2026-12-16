@@ -5,16 +5,18 @@
   var css = document.createElement("style");
   css.textContent =
     ".plx-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}" +
-    ".plx-tabs button{padding:14px;border:1px solid #1d4a34;border-radius:12px;background:#0d2318;color:#e8f5ee;font-weight:800;font-size:16px;cursor:pointer;transition:transform .15s,background .2s}" +
-    ".plx-tabs button:active{transform:scale(.96)}" +
+    ".plx-tabs button{padding:14px;border:1px solid #1d4a34;border-radius:12px;background:#0d2318;color:#e8f5ee;font-weight:800;font-size:16px;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .25s,border-color .25s}" +
+    ".plx-tabs button:active{transform:scale(.92)}" +
     ".plx-tabs button.on{background:#00cc77;color:#03200f;border-color:#00cc77}" +
     ".plx-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}" +
-    ".plx-card{background:#0d2318;border:1px solid #1d4a34;border-radius:12px;padding:14px;color:#e8f5ee;cursor:pointer;transition:transform .15s,background .2s,border-color .2s,box-shadow .2s;user-select:none}" +
-    ".plx-card:active{transform:scale(.96)}" +
+    ".plx-card{background:#0d2318;border:1px solid #1d4a34;border-radius:12px;padding:14px;color:#e8f5ee;cursor:pointer;user-select:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .3s,border-color .3s,box-shadow .3s}" +
+    ".plx-card:active{transform:scale(.9)}" +
     ".plx-card b{display:block;font-size:14px;margin-bottom:6px}" +
-    ".plx-card span{display:block;font-size:15px;font-weight:800;color:#00f0a0}" +
-    ".plx-card.sel{background:#00cc77;border-color:#00f0a0;box-shadow:0 0 14px rgba(0,240,160,.5);transform:scale(1.03)}" +
+    ".plx-card span{display:block;font-size:15px;font-weight:800;color:#00f0a0;transition:color .3s}" +
+    ".plx-card.sel{background:#00cc77;border-color:#00f0a0;box-shadow:0 0 18px rgba(0,240,160,.6);transform:scale(1.05)}" +
     ".plx-card.sel b,.plx-card.sel span{color:#03200f}" +
+    "@keyframes plxPop{0%{transform:scale(.85);opacity:.4}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1.05)}}" +
+    ".plx-card.sel{animation:plxPop .35s ease-out}" +
     ".plx-msg{color:#8fb8a2;font-size:13px;padding:10px;grid-column:1/-1}" +
     "@media(max-width:600px){.plx-grid{grid-template-columns:1fr}}";
   document.head.appendChild(css);
@@ -66,6 +68,20 @@
     });
   }
 
+  // Sembunyikan hanya kolom nomor (ID) di bagian metode pembayaran dan ringkasan
+  function sembunyikanNomor(mulai) {
+    var el = mulai;
+    while (el) {
+      Array.from(el.querySelectorAll("*")).forEach(function (x) {
+        if (x.children.length === 0 && /^(user id|server id|id tujuan|nomor tujuan|nomor)\b/i.test(x.textContent.trim()) && x.textContent.trim().length < 30) {
+          var baris = x.closest("div");
+          if (baris) baris.style.display = "none";
+        }
+      });
+      el = el.nextElementSibling;
+    }
+  }
+
   function pasang() {
     if (document.getElementById("plx-tabs")) return;
     var op = cariOp();
@@ -98,12 +114,8 @@
     step2.after(tabs);
     tabs.after(list);
 
-    // Sembunyikan langkah 3 (metode pembayaran) dan 4 (ringkasan) yang ada di bawah daftar
-    var sesudah = list.nextElementSibling;
-    while (sesudah) {
-      sesudah.style.display = "none";
-      sesudah = sesudah.nextElementSibling;
-    }
+    var sesudahList = list.nextElementSibling;
+    if (sesudahList) sembunyikanNomor(sesudahList);
 
     tabs.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-t]");
@@ -116,8 +128,13 @@
     list.addEventListener("click", function (e) {
       var c = e.target.closest(".plx-card");
       if (!c) return;
-      list.querySelectorAll(".plx-card").forEach(function (x) { x.classList.toggle("sel", x === c); });
+      list.querySelectorAll(".plx-card").forEach(function (x) { x.classList.remove("sel"); void x.offsetWidth; });
+      c.classList.add("sel");
       window.zuPulsaPilih = c.getAttribute("data-code");
+      setTimeout(function () {
+        var bawah = sesudahList || list;
+        bawah.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 350);
     });
 
     muat(list, op, "pulsa");

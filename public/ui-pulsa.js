@@ -46,18 +46,42 @@
     } catch (e) { list.innerHTML = '<div class="plx-msg">Tidak dapat memuat produk.</div>'; }
   }
 
+  function ubahFormOrder(form) {
+    Array.from(form.querySelectorAll("*")).forEach(function (el) {
+      if (el.children.length) return;
+      var t = el.textContent.trim();
+      if (/^masuk+an/i.test(t) && /(id|user|server)/i.test(t)) el.textContent = "Masukkan Form Order";
+      if (t === "User ID") el.textContent = "Nomor";
+      if (t === "Server ID") el.textContent = "Kode voucher";
+    });
+    Array.from(form.querySelectorAll("input")).forEach(function (inp) {
+      var ph = (inp.placeholder || "").toLowerCase();
+      if (/server|zone/.test(ph)) inp.placeholder = "Kode voucher (jika ada)";
+      else if (/user|id|nomor/.test(ph)) inp.placeholder = "Masukkan nomor";
+    });
+  }
+
   function pasang() {
+    if (document.getElementById("plx-tabs")) return;
     var op = cariOp();
     if (!op) return;
-    if (document.getElementById("plx-tabs")) return;
     var judul = cariTeks("Pilih Diamond");
     if (!judul) return;
-    var header = judul.parentElement && judul.parentElement.parentElement;
-    if (!header) return;
-    var grid = header.nextElementSibling;
-    if (!grid) return;
 
-    grid.style.display = "none";
+    // Cari kartu "Pilih Diamond" (langkah 1) dan kartu sesudahnya (langkah 2)
+    var step1 = judul;
+    for (var d = 0; d < 8 && step1; d++) {
+      var nx = step1.nextElementSibling;
+      if (step1.parentElement && step1.parentElement.children.length >= 2 && nx &&
+          /(id|nomor|server|masuk)/i.test(nx.textContent)) break;
+      step1 = step1.parentElement;
+    }
+    if (!step1 || !step1.nextElementSibling) return;
+    var step2 = step1.nextElementSibling;
+
+    step1.style.display = "none";
+    step1.parentElement.insertBefore(step2, step1);
+    ubahFormOrder(step2);
 
     var tabs = document.createElement("div");
     tabs.id = "plx-tabs";
@@ -67,7 +91,7 @@
     var list = document.createElement("div");
     list.className = "plx-grid";
 
-    header.after(tabs);
+    step2.after(tabs);
     tabs.after(list);
 
     tabs.addEventListener("click", function (e) {

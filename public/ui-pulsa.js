@@ -9,13 +9,13 @@
     ".plx-tabs button:active{transform:scale(.92)}" +
     ".plx-tabs button.on{background:#00cc77;color:#03200f;border-color:#00cc77}" +
     ".plx-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}" +
-    ".plx-card{background:#0d2318;border:1px solid #1d4a34;border-radius:12px;padding:14px;color:#e8f5ee;cursor:pointer;user-select:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .3s,border-color .3s,box-shadow .3s}" +
+    ".plx-card{background:#0d2318;border:1px solid #1d4a34;border-radius:12px;padding:14px;color:#e8f5ee;cursor:pointer;user-select:none;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .3s,border-color .3s,box-shadow .3s}" +
     ".plx-card:active{transform:scale(.9)}" +
     ".plx-card b{display:block;font-size:14px;margin-bottom:6px}" +
     ".plx-card span{display:block;font-size:15px;font-weight:800;color:#00f0a0;transition:color .3s}" +
-    ".plx-card.sel{background:#00cc77;border-color:#00f0a0;box-shadow:0 0 18px rgba(0,240,160,.6);transform:scale(1.05)}" +
+    ".plx-card.sel{background:#00cc77;border-color:#00f0a0;box-shadow:0 0 18px rgba(0,240,160,.6);transform:scale(1.04)}" +
     ".plx-card.sel b,.plx-card.sel span{color:#03200f}" +
-    "@keyframes plxPop{0%{transform:scale(.85);opacity:.4}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1.05)}}" +
+    "@keyframes plxPop{0%{transform:scale(.85);opacity:.5}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1.04)}}" +
     ".plx-card.sel{animation:plxPop .35s ease-out}" +
     ".plx-msg{color:#8fb8a2;font-size:13px;padding:10px;grid-column:1/-1}" +
     "@media(max-width:600px){.plx-grid{grid-template-columns:1fr}}";
@@ -68,18 +68,25 @@
     });
   }
 
-  // Sembunyikan hanya kolom nomor (ID) di bagian metode pembayaran dan ringkasan
+  // Hanya sembunyikan baris "nomor" (ID tujuan), bagian lain tetap
   function sembunyikanNomor(mulai) {
     var el = mulai;
     while (el) {
       Array.from(el.querySelectorAll("*")).forEach(function (x) {
-        if (x.children.length === 0 && /^(user id|server id|id tujuan|nomor tujuan|nomor)\b/i.test(x.textContent.trim()) && x.textContent.trim().length < 30) {
-          var baris = x.closest("div");
+        if (x.children.length) return;
+        var t = x.textContent.trim();
+        if (t.length < 30 && /^(user id|server id|nomor tujuan|id tujuan|nomor)$/i.test(t)) {
+          var baris = x.parentElement;
+          if (baris && baris.parentElement && baris.parentElement !== el) baris = baris.parentElement;
           if (baris) baris.style.display = "none";
         }
       });
       el = el.nextElementSibling;
     }
+  }
+
+  function cariBagianBayar() {
+    return cariTeks("Metode Pembayaran") || cariTeks("Ringkasan Pesanan") || cariTeks("Ringkasan Pembayaran");
   }
 
   function pasang() {
@@ -114,8 +121,8 @@
     step2.after(tabs);
     tabs.after(list);
 
-    var sesudahList = list.nextElementSibling;
-    if (sesudahList) sembunyikanNomor(sesudahList);
+    var sesudah = list.nextElementSibling;
+    if (sesudah) sembunyikanNomor(sesudah);
 
     tabs.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-t]");
@@ -132,9 +139,9 @@
       c.classList.add("sel");
       window.zuPulsaPilih = c.getAttribute("data-code");
       setTimeout(function () {
-        var bawah = sesudahList || list;
-        bawah.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 350);
+        var tujuan = cariBagianBayar() || sesudah || list;
+        tujuan.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 400);
     });
 
     muat(list, op, "pulsa");

@@ -1,65 +1,74 @@
 (function () {
-  var OPS = ["telkomsel", "indosat", "by-u", "xl", "axis", "tri", "smartfren"];
-  var NAMA = { "telkomsel": "Telkomsel", "indosat": "Indosat", "by-u": "by.U", "xl": "XL", "axis": "AXIS", "tri": "Tri", "smartfren": "Smartfren" };
+  var OPS = ["telkomsel", "indosat", "by.u", "xl", "axis", "tri", "smartfren"];
   var BE = "https://zuplay-backend.zuplay-id.workers.dev";
 
   var css = document.createElement("style");
   css.textContent =
-    ".pu-bar{display:flex;gap:6px;margin:6px 0 2px}" +
-    ".pu-bar button{flex:1;padding:7px 4px;border:1px solid #00cc77;background:#fff;color:#0b1210;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}" +
-    ".pu-bar button.on{background:#00cc77;color:#03200f}" +
-    ".pu-panel{margin:8px 0 16px;padding:10px;border-radius:12px;background:rgba(255,255,255,.95);color:#0b1210}" +
-    ".pu-item{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid #e1e9e4;font-size:13px}" +
-    ".pu-item b{color:#0b1210}.pu-price{color:#00a862;font-weight:800;white-space:nowrap}" +
-    ".pu-msg{color:#6b7a72;font-size:13px;padding:8px}";
+    ".plx-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}" +
+    ".plx-tabs button{padding:12px;border:0;border-radius:10px;background:#1a2a20;color:#e8f5ee;font-weight:700;font-size:15px;cursor:pointer}" +
+    ".plx-tabs button.on{background:#00cc77;color:#03200f}" +
+    ".plx-item{display:flex;justify-content:space-between;align-items:center;padding:12px;margin-bottom:8px;border-radius:10px;background:#0d2318;color:#e8f5ee;font-size:14px}" +
+    ".plx-price{color:#00f0a0;font-weight:800;white-space:nowrap;margin-left:8px}" +
+    ".plx-msg{color:#8fb8a2;font-size:13px;padding:8px}";
   document.head.appendChild(css);
 
-  var panel = document.createElement("div");
-  panel.className = "pu-panel";
-  panel.hidden = true;
-  document.body.appendChild(panel);
+  function rp(n) { return "Rp " + Number(n).toLocaleString("id-ID"); }
 
-  var aktif = null;
-
-  async function muat(op, tipe) {
-    panel.innerHTML = '<div class="pu-msg">Memuat...</div>';
+  async function muat(box, op, tipe) {
+    box.innerHTML = '<div class="plx-msg">Memuat...</div>';
     try {
       var r = await fetch(BE + "/api/catalog/pulsa?op=" + op + "&type=" + tipe);
       var j = await r.json();
-      if (!j.success || !j.data.length) { panel.innerHTML = '<div class="pu-msg">Belum ada produk.</div>'; return; }
-      panel.innerHTML = j.data.map(function (p) {
-        return '<div class="pu-item"><b>' + p.name + "</b><span class='pu-price'>Rp " + Number(p.sell_price).toLocaleString("id-ID") + "</span></div>";
+      if (!j.success || !j.data.length) { box.innerHTML = '<div class="plx-msg">Belum ada produk.</div>'; return; }
+      box.innerHTML = j.data.map(function (p) {
+        return '<div class="plx-item"><span>' + p.name + '</span><span class="plx-price">' + rp(p.sell_price) + "</span></div>";
       }).join("");
-    } catch (e) { panel.innerHTML = '<div class="pu-msg">Tidak dapat memuat produk.</div>'; }
+    } catch (e) { box.innerHTML = '<div class="plx-msg">Tidak dapat memuat produk.</div>'; }
   }
 
-  // Pasang tombol Pulsa | Kuota di bawah setiap kartu operator
-  function pasangTombol() {
-    OPS.forEach(function (op) {
-      var nama = NAMA[op].toLowerCase();
-      var kartu = Array.prototype.find.call(document.querySelectorAll("a, div, button"), function (el) {
-        var t = (el.textContent || "").trim().toLowerCase();
-        return t.length < 40 && t.indexOf(nama) !== -1 && el.children.length < 4 && !el.querySelector(".pu-bar") &&
-          t.indexOf("diamond") === -1 && t.indexOf("gb") === -1 && t.indexOf("pulsa 5") === -1;
-      });
-      if (!kartu || kartu.querySelector(".pu-bar")) return;
-      var bar = document.createElement("div");
-      bar.className = "pu-bar";
-      bar.innerHTML = '<button data-t="pulsa">Pulsa</button><button data-t="kuota">Kuota</button>';
-      bar.addEventListener("click", function (e) {
-        var b = e.target.closest("button[data-t]");
-        if (!b) return;
-        e.preventDefault(); e.stopPropagation();
-        bar.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
-        aktif = op;
-        panel.hidden = false;
-        kartu.after(panel);
-        muat(op, b.getAttribute("data-t"));
-      });
-      kartu.appendChild(bar);
+  function pasang(card, op) {
+    if (card.dataset.plxDone) return;
+    card.dataset.plxDone = "1";
+    var head = card.children[0];
+    Array.from(card.children).forEach(function (c, i) { if (i > 0) c.remove(); });
+
+    var wrap = document.createElement("div");
+    wrap.innerHTML = '<div class="plx-tabs"><button data-t="pulsa" class="on">📱 Pulsa</button><button data-t="kuota">📶 Data</button></div><div class="plx-list"></div>';
+    card.appendChild(wrap);
+
+    var list = wrap.querySelector(".plx-list");
+    wrap.querySelector(".plx-tabs").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-t]");
+      if (!b) return;
+      wrap.querySelectorAll(".plx-tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      muat(list, op, b.getAttribute("data-t"));
+    });
+    muat(list, op, "pulsa");
+  }
+
+  function cariJudul() {
+    return Array.from(document.querySelectorAll("div, span, b, p, h1, h2, h3")).find(function (el) {
+      return el.children.length === 0 && el.textContent.trim() === "Pilih Diamond";
     });
   }
 
-  setTimeout(pasangTombol, 1500);
-  setTimeout(pasangTombol, 4000);
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("a, div, button");
+    if (!el) return;
+    var teks = (el.textContent || "").trim().toLowerCase();
+    if (teks.length > 15) return;
+    var op = OPS.find(function (o) { return teks.indexOf(o) !== -1; });
+    if (!op) return;
+    var tries = 0;
+    var iv = setInterval(function () {
+      var judul = cariJudul();
+      if (judul) {
+        clearInterval(iv);
+        var header = judul.parentElement.parentElement;
+        var card = header.parentElement;
+        if (card) pasang(card, op);
+      }
+      if (++tries > 30) clearInterval(iv);
+    }, 200);
+  }, true);
 })();

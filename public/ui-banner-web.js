@@ -1,5 +1,7 @@
 (function () {
   var BE = "https://zuplay-backend.zuplay-id.workers.dev";
+  var gambar = [];
+  var urutan = 0;
 
   function cariTombol() {
     return Array.from(document.querySelectorAll("a,button,div,span")).find(function (el) {
@@ -7,40 +9,55 @@
     });
   }
 
-  function naik(el) {
-    var c = el;
+  function cariBannerAsli() {
+    var tombol = cariTombol();
+    if (!tombol) return null;
+    var c = tombol;
     while (c && c.parentElement) {
-      if (c.offsetHeight >= 250 && c.offsetWidth >= 600) return c;
+      var imgs = Array.from(c.querySelectorAll("img")).filter(function (i) {
+        return i.offsetWidth > 300 && i.offsetHeight > 120;
+      });
+      if (imgs.length) {
+        return imgs.sort(function (a, b) {
+          return (b.offsetWidth * b.offsetHeight) - (a.offsetWidth * a.offsetHeight);
+        })[0];
+      }
       c = c.parentElement;
     }
     return null;
   }
 
-  function pasang(img) {
-    var tombol = cariTombol();
-    if (!tombol) return false;
-    var hero = naik(tombol);
-    if (!hero) return false;
-    if (hero.getAttribute("data-zbnr") === img) return true;
-    hero.setAttribute("data-zbnr", img);
-    Array.from(hero.querySelectorAll("img")).forEach(function (i) {
-      if (i.offsetWidth > 300 && i.offsetHeight > 150) i.style.visibility = "hidden";
-    });
-    hero.style.backgroundImage = "url('" + img + "')";
-    hero.style.backgroundSize = "cover";
-    hero.style.backgroundPosition = "center";
-    return true;
+  function tampil(i) {
+    var img = cariBannerAsli();
+    if (!img || !gambar[i]) return;
+    img.style.objectFit = "cover";
+    img.src = gambar[i];
+    img.removeAttribute("srcset");
+    img.setAttribute("data-zbnr", "1");
+  }
+
+  function mulai() {
+    if (!gambar.length) return;
+    var n = 0;
+    var iv = setInterval(function () {
+      tampil(urutan);
+      if (gambar.length > 1) urutan = (urutan + 1) % gambar.length;
+      if (++n > 3 && cariBannerAsli()) clearInterval(iv);
+    }, 500);
+    setInterval(function () {
+      if (gambar.length > 1) {
+        urutan = (urutan + 1) % gambar.length;
+        tampil(urutan);
+      }
+    }, 5000);
   }
 
   fetch(BE + "/api/banner")
     .then(function (r) { return r.json(); })
     .then(function (j) {
-      if (!j.success || !j.data.image) return;
-      var img = j.data.image;
-      var n = 0;
-      var iv = setInterval(function () {
-        if (pasang(img) || ++n > 40) clearInterval(iv);
-      }, 500);
+      if (!j.success) return;
+      gambar = (j.data.images || []).filter(function (x) { return x; });
+      if (gambar.length) mulai();
     })
     .catch(function () {});
 })();

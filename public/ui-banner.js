@@ -1,16 +1,20 @@
 (function () {
   var BE = "https://zuplay-backend.zuplay-id.workers.dev";
   var MAKS = 900000;
+  var DATA = [null, null, null];
 
   var css = document.createElement("style");
   css.textContent =
     ".bnr-card{background:#fff;border:1px solid #d9e3dd;border-radius:12px;padding:14px;margin:0 0 16px;color:#0b1210}" +
-    ".bnr-card h4{margin:0 0 8px;font-size:15px}" +
-    ".bnr-prev{width:100%;max-height:180px;object-fit:cover;border-radius:10px;background:#eef3f0;display:block;margin-bottom:10px}" +
+    ".bnr-card h4{margin:0 0 10px;font-size:15px}" +
+    ".bnr-slot{border:1px dashed #b8c9bf;border-radius:10px;padding:10px;margin-bottom:10px}" +
+    ".bnr-slot.isi{border-style:solid}" +
+    ".bnr-slot img{width:100%;max-height:120px;object-fit:cover;border-radius:8px;background:#eef3f0;display:block;margin-bottom:8px}" +
+    ".bnr-slot .lbl{font-size:13px;font-weight:700;margin-bottom:6px}" +
     ".bnr-row{display:flex;gap:8px;flex-wrap:wrap}" +
-    ".bnr-row button{padding:10px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer;transition:transform .15s}" +
+    ".bnr-row button{padding:9px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer;transition:transform .15s}" +
     ".bnr-row button:active{transform:scale(.93)}" +
-    ".bnr-simpan{background:#00cc77;color:#03200f}" +
+    ".bnr-pilih{background:#00cc77;color:#03200f}" +
     ".bnr-hapus{background:#eef3f0;color:#b42318}" +
     ".bnr-msg{font-size:13px;margin-top:8px;color:#6b7a72}";
   document.head.appendChild(css);
@@ -43,16 +47,32 @@
     img.src = url;
   }
 
-  function kirim(gambar, pesan) {
-    var msg = document.getElementById("bnr-msg");
-    msg.textContent = "Menyimpan...";
+  function msg(t) { var m = document.getElementById("bnr-msg"); if (m) m.textContent = t; }
+
+  function kirim(slot, gambar, pesan) {
+    msg("Menyimpan...");
     fetch(BE + "/api/admin/banner", {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Admin-Token": token() },
-      body: JSON.stringify({ image: gambar })
+      body: JSON.stringify({ slot: slot, image: gambar })
     }).then(function (r) { return r.json(); }).then(function (j) {
-      msg.textContent = j.success ? pesan : (j.message || "Gagal menyimpan.");
-    }).catch(function () { msg.textContent = "Gagal terhubung ke server."; });
+      if (j.success) { DATA[slot - 1] = gambar || null; gambar2Tampil(); msg(pesan); }
+      else msg(j.message || "Gagal menyimpan.");
+    }).catch(function () { msg("Gagal terhubung ke server."); });
+  }
+
+  function gambar2Tampil() {
+    for (var i = 0; i < 3; i++) {
+      var box = document.getElementById("bnr-slot-" + (i + 1));
+      if (!box) continue;
+      var ada = !!DATA[i];
+      box.classList.toggle("isi", ada);
+      box.querySelector("img").style.display = ada ? "block" : "none";
+      box.querySelector(".lbl").textContent = "Banner " + (i + 1) + (ada ? "" : " (kosong)");
+      box.querySelector(".bnr-hapus").style.display = ada ? "inline-block" : "none";
+      box.querySelector(".bnr-pilih").textContent = ada ? "Ganti" : "Tambah banner";
+      if (ada) box.querySelector("img").src = DATA[i];
+    }
   }
 
   function pasang() {
@@ -62,53 +82,60 @@
     var baris = anchor.closest("div");
     if (!baris || !baris.parentElement) return;
 
-    var pending = null;
     var card = document.createElement("div");
     card.id = "bnr-card";
     card.className = "bnr-card";
-    card.innerHTML =
-      "<h4>🖼️ Gambar banner utama</h4>" +
-      '<img id="bnr-prev" class="bnr-prev" alt="Pratinjau banner" src="">' +
-      '<input id="bnr-file" type="file" accept="image/jpeg,image/png,image/webp">' +
-      '<div class="bnr-row" style="margin-top:10px">' +
-      '<button class="bnr-simpan" id="bnr-save">Simpan gambar</button>' +
-      '<button class="bnr-hapus" id="bnr-del">Hapus gambar</button></div>' +
-      '<div class="bnr-msg" id="bnr-msg"></div>';
+    var isi = "<h4>🖼️ Gambar banner utama (maks. 3)</h4>";
+    for (var i = 1; i <= 3; i++) {
+      isi += '<div class="bnr-slot" id="bnr-slot-' + i + '"><div class="lbl"></div>' +
+        '<img alt="Pratinjau banner ' + i + '" src="">' +
+        '<input type="file" accept="image/jpeg,image/png,image/webp" style="display:none" class="bnr-file" data-slot="' + i + '">' +
+        '<div class="bnr-row"><button class="bnr-pilih" data-slot="' + i + '"></button>' +
+        '<button class="bnr-hapus" data-slot="' + i + '">Hapus</button></div></div>';
+    }
+    isi += '<div class="bnr-msg" id="bnr-msg"></div>';
+    card.innerHTML = isi;
     baris.parentElement.insertBefore(card, baris);
 
-    var prev = document.getElementById("bnr-prev");
     fetch(BE + "/api/banner").then(function (r) { return r.json(); }).then(function (j) {
-      if (j.success && j.data.image) prev.src = j.data.image;
-      else prev.style.display = "none";
+      if (!j.success) return;
+      var daftar = j.data.images || [];
+      DATA = [daftar[0] || null, daftar[1] || null, daftar[2] || null];
+      gambar2Tampil();
     });
 
-    document.getElementById("bnr-file").addEventListener("change", function (e) {
+    card.addEventListener("click", function (e) {
+      var pilih = e.target.closest(".bnr-pilih");
+      var hapus = e.target.closest(".bnr-hapus");
+      if (pilih) {
+        var s = pilih.getAttribute("data-slot");
+        card.querySelector('.bnr-file[data-slot="' + s + '"]').click();
+      }
+      if (hapus) {
+        var sh = Number(hapus.getAttribute("data-slot"));
+        kirim(sh, "", "Banner " + sh + " dihapus.");
+      }
+    });
+
+    card.addEventListener("change", function (e) {
+      if (!e.target.classList.contains("bnr-file")) return;
       var f = e.target.files[0];
       if (!f) return;
+      var s = Number(e.target.getAttribute("data-slot"));
       perkecil(f, 0.82, function (data) {
         if (data.length > MAKS) {
           perkecil(f, 0.6, function (data2) {
-            if (data2.length > MAKS) { document.getElementById("bnr-msg").textContent = "Gambar masih terlalu besar. Pilih gambar lain."; return; }
-            pending = data2; prev.src = data2; prev.style.display = "block";
-            document.getElementById("bnr-msg").textContent = "Klik Simpan gambar untuk memasang.";
+            if (data2.length > MAKS) { msg("Gambar masih terlalu besar. Pilih gambar lain."); return; }
+            kirim(s, data2, "Banner " + s + " tersimpan.");
           });
           return;
         }
-        pending = data; prev.src = data; prev.style.display = "block";
-        document.getElementById("bnr-msg").textContent = "Klik Simpan gambar untuk memasang.";
+        kirim(s, data, "Banner " + s + " tersimpan.");
       });
+      e.target.value = "";
     });
 
-    document.getElementById("bnr-save").addEventListener("click", function () {
-      if (!pending) { document.getElementById("bnr-msg").textContent = "Pilih gambar dulu."; return; }
-      kirim(pending, "Gambar banner tersimpan.");
-    });
-
-    document.getElementById("bnr-del").addEventListener("click", function () {
-      pending = null;
-      prev.style.display = "none";
-      kirim("", "Gambar banner dihapus.");
-    });
+    gambar2Tampil();
   }
 
   var timer = null;

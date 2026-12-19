@@ -5,8 +5,9 @@
   css.textContent =
     ".gm-card{background:#fff;border:1px solid #d9e3dd;border-radius:12px;padding:14px;margin:0 0 16px;color:#0b1210}" +
     ".gm-card h4{margin:0 0 10px;font-size:15px}" +
+    ".gm-sub{font-size:13px;font-weight:700;margin:12px 0 6px;color:#0b1210}" +
     ".gm-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}" +
-    ".gm-row input{flex:1;min-width:160px;padding:9px;border:1px solid #d9e3dd;border-radius:8px}" +
+    ".gm-row input,.gm-row select{flex:1;min-width:140px;padding:9px;border:1px solid #d9e3dd;border-radius:8px;background:#fff}" +
     ".gm-btn{padding:9px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer;transition:transform .15s}" +
     ".gm-btn:active{transform:scale(.93)}" +
     ".gm-tambah{background:#00cc77;color:#03200f}" +
@@ -67,6 +68,12 @@
       .then(function (j) {
         if (!j.success) { msg(j.message || "Gagal memuat."); return; }
         var list = document.getElementById("gm-list");
+        var pilih = document.getElementById("gm-pilih");
+        if (pilih) {
+          pilih.innerHTML = '<option value="">-- Pilih game --</option>' + j.data.map(function (g) {
+            return '<option value="' + g.slug + '">' + g.name + "</option>";
+          }).join("");
+        }
         list.innerHTML = j.data.map(function (g) {
           var ikon = g.icon_url ? '<img src="' + g.icon_url + '" alt="">' : '<img alt="">';
           var aktif = Number(g.is_active) === 1;
@@ -91,7 +98,13 @@
     card.className = "gm-card";
     card.innerHTML =
       "<h4>🎮 Kelola game</h4>" +
+      '<div class="gm-sub">Tambah game baru</div>' +
       '<div class="gm-row"><input id="gm-nama" placeholder="Nama game baru (contoh: GENSHIN IMPACT)"><button class="gm-btn gm-tambah" id="gm-tambah">Tambah game</button></div>' +
+      '<div class="gm-sub">Tambah produk ke game</div>' +
+      '<div class="gm-row"><select id="gm-pilih"><option value="">-- Pilih game --</option></select></div>' +
+      '<div class="gm-row"><input id="gm-prod" placeholder="Nama produk (contoh: 50 DIAMOND)"><input id="gm-label" placeholder="Label (contoh: Diamond)"><input id="gm-modal" type="number" inputmode="numeric" placeholder="Harga modal (Rp)"></div>' +
+      '<div class="gm-row"><button class="gm-btn gm-tambah" id="gm-tambahprod">Tambah produk</button></div>' +
+      '<div class="gm-sub">Daftar game</div>' +
       '<div class="gm-list" id="gm-list"></div>' +
       '<div class="gm-msg" id="gm-msg"></div>';
     baris.parentElement.insertBefore(card, baris);
@@ -103,6 +116,26 @@
       kirim("/api/admin/game", { name: nama }).then(function (j) {
         msg(j.success ? "Game ditambahkan." : (j.message || "Gagal."));
         if (j.success) { document.getElementById("gm-nama").value = ""; muatDaftar(); }
+      });
+    });
+
+    document.getElementById("gm-tambahprod").addEventListener("click", function () {
+      var slug = document.getElementById("gm-pilih").value;
+      var nama = document.getElementById("gm-prod").value.trim();
+      var label = document.getElementById("gm-label").value.trim();
+      var modal = Number(document.getElementById("gm-modal").value);
+      if (!slug) { msg("Pilih game dulu."); return; }
+      if (!nama) { msg("Isi nama produk."); return; }
+      if (!modal || modal <= 0) { msg("Isi harga modal."); return; }
+      msg("Menyimpan produk...");
+      kirim("/api/admin/product/add", { game_slug: slug, name: nama, label: label, modal: modal }).then(function (j) {
+        if (j.success) {
+          msg("Produk ditambahkan. Harga jual: Rp " + Number(j.data.sell_price).toLocaleString("id-ID"));
+          document.getElementById("gm-prod").value = "";
+          document.getElementById("gm-modal").value = "";
+        } else {
+          msg(j.message || "Gagal.");
+        }
       });
     });
 

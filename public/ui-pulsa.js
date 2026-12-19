@@ -63,12 +63,19 @@
     });
     Array.from(form.querySelectorAll("input")).forEach(function (inp) {
       var ph = (inp.placeholder || "").toLowerCase();
-      if (/server|zone/.test(ph)) inp.placeholder = "Kode voucher (jika ada)";
-      else if (/user|id|nomor/.test(ph)) inp.placeholder = "Masukkan nomor";
+      if (/server|zone/.test(ph)) {
+        inp.placeholder = "Kode voucher (jika ada)";
+      } else if (/user|id|nomor/.test(ph)) {
+        inp.placeholder = "Masukkan nomor";
+        // Keyboard angka khusus kolom Nomor di halaman Pulsa & Data
+        inp.type = "tel";
+        inp.setAttribute("inputmode", "numeric");
+        inp.setAttribute("pattern", "[0-9]*");
+      }
     });
   }
 
-  // Hanya sembunyikan baris "nomor" (ID tujuan), bagian lain tetap
+  // Sembunyikan hanya kolom nomor (ID) di bagian metode pembayaran dan ringkasan
   function sembunyikanNomor(mulai) {
     var el = mulai;
     while (el) {

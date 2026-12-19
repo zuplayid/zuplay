@@ -1,0 +1,145 @@
+(function () {
+  var BE = "https://zuplay-backend.zuplay-id.workers.dev";
+
+  var css = document.createElement("style");
+  css.textContent =
+    ".gm-card{background:#fff;border:1px solid #d9e3dd;border-radius:12px;padding:14px;margin:0 0 16px;color:#0b1210}" +
+    ".gm-card h4{margin:0 0 10px;font-size:15px}" +
+    ".gm-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}" +
+    ".gm-row input{flex:1;min-width:160px;padding:9px;border:1px solid #d9e3dd;border-radius:8px}" +
+    ".gm-btn{padding:9px 14px;border:0;border-radius:10px;font-weight:700;cursor:pointer;transition:transform .15s}" +
+    ".gm-btn:active{transform:scale(.93)}" +
+    ".gm-tambah{background:#00cc77;color:#03200f}" +
+    ".gm-off{background:#eef3f0;color:#b42318}" +
+    ".gm-on{background:#00cc77;color:#03200f}" +
+    ".gm-list{max-height:320px;overflow:auto}" +
+    ".gm-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef3f0;font-size:14px}" +
+    ".gm-item img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:#eef3f0}" +
+    ".gm-item .nm{flex:1}" +
+    ".gm-item .off{color:#9aa39f;text-decoration:line-through}" +
+    ".gm-msg{font-size:13px;margin-top:6px;color:#6b7a72}";
+  document.head.appendChild(css);
+
+  function token() {
+    if (!window.ADMIN_TOKEN) {
+      window.ADMIN_TOKEN = prompt("Masukkan token admin (hanya disimpan sementara di halaman ini):") || "";
+    }
+    return window.ADMIN_TOKEN;
+  }
+
+  function cari(t) {
+    return Array.from(document.querySelectorAll("div,span,b,p,h1,h2,h3,h4,label")).find(function (el) {
+      return el.children.length === 0 && el.textContent.trim() === t;
+    });
+  }
+
+  function msg(t) { var m = document.getElementById("gm-msg"); if (m) m.textContent = t; }
+
+  function kirim(path, data) {
+    return fetch(BE + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Admin-Token": token() },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json(); });
+  }
+
+  function perkecil(file, cb) {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      var max = 256, w = img.width, h = img.height;
+      if (w > max || h > max) {
+        var s = Math.min(max / w, max / h);
+        w = Math.round(w * s); h = Math.round(h * s);
+      }
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      cb(c.toDataURL("image/png"));
+    };
+    img.src = url;
+  }
+
+  function muatDaftar() {
+    fetch(BE + "/api/admin/games", { headers: { "X-Admin-Token": token() } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.success) { msg(j.message || "Gagal memuat."); return; }
+        var list = document.getElementById("gm-list");
+        list.innerHTML = j.data.map(function (g) {
+          var ikon = g.icon_url ? '<img src="' + g.icon_url + '" alt="">' : '<img alt="">';
+          var aktif = Number(g.is_active) === 1;
+          return '<div class="gm-item" data-slug="' + g.slug + '">' + ikon +
+            '<div class="nm"><span class="' + (aktif ? "" : "off") + '">' + g.name + "</span></div>" +
+            '<label class="gm-btn" style="background:#eef3f0;cursor:pointer">Logo<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" class="gm-logo"></label>' +
+            '<button class="gm-btn ' + (aktif ? "gm-off" : "gm-on") + '" data-aksi="' + (aktif ? "0" : "1") + '">' + (aktif ? "Nonaktifkan" : "Aktifkan") + "</button></div>";
+        }).join("");
+      })
+      .catch(function () { msg("Gagal terhubung ke server."); });
+  }
+
+  function pasang() {
+    if (document.getElementById("gm-card")) return;
+    var anchor = cari("Judul banner utama") || cari("Teks footer") || cari("Pengumuman");
+    if (!anchor) return;
+    var baris = anchor.closest("div");
+    if (!baris || !baris.parentElement) return;
+
+    var card = document.createElement("div");
+    card.id = "gm-card";
+    card.className = "gm-card";
+    card.innerHTML =
+      "<h4>🎮 Kelola game</h4>" +
+      '<div class="gm-row"><input id="gm-nama" placeholder="Nama game baru (contoh: GENSHIN IMPACT)"><button class="gm-btn gm-tambah" id="gm-tambah">Tambah game</button></div>' +
+      '<div class="gm-list" id="gm-list"></div>' +
+      '<div class="gm-msg" id="gm-msg"></div>';
+    baris.parentElement.insertBefore(card, baris);
+
+    document.getElementById("gm-tambah").addEventListener("click", function () {
+      var nama = document.getElementById("gm-nama").value.trim();
+      if (!nama) { msg("Isi nama game dulu."); return; }
+      msg("Menyimpan...");
+      kirim("/api/admin/game", { name: nama }).then(function (j) {
+        msg(j.success ? "Game ditambahkan." : (j.message || "Gagal."));
+        if (j.success) { document.getElementById("gm-nama").value = ""; muatDaftar(); }
+      });
+    });
+
+    card.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-aksi]");
+      if (!btn) return;
+      var item = btn.closest(".gm-item");
+      var slug = item.getAttribute("data-slug");
+      var aktif = btn.getAttribute("data-aksi") === "1" ? 1 : 0;
+      msg("Menyimpan...");
+      kirim("/api/admin/game/status", { slug: slug, is_active: aktif }).then(function (j) {
+        msg(j.success ? "Status diperbarui." : (j.message || "Gagal."));
+        if (j.success) muatDaftar();
+      });
+    });
+
+    card.addEventListener("change", function (e) {
+      if (!e.target.classList.contains("gm-logo")) return;
+      var f = e.target.files[0];
+      if (!f) return;
+      var slug = e.target.closest(".gm-item").getAttribute("data-slug");
+      perkecil(f, function (data) {
+        msg("Menyimpan logo...");
+        kirim("/api/admin/game/icon", { slug: slug, image: data }).then(function (j) {
+          msg(j.success ? "Logo diperbarui." : (j.message || "Gagal."));
+          if (j.success) muatDaftar();
+        });
+      });
+      e.target.value = "";
+    });
+
+    muatDaftar();
+  }
+
+  var timer = null;
+  new MutationObserver(function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { try { pasang(); } catch (e) {} }, 400);
+  }).observe(document.body, { childList: true, subtree: true });
+})();

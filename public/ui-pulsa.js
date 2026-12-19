@@ -15,6 +15,9 @@
     ".plx-card span{display:block;font-size:15px;font-weight:800;color:#00f0a0;transition:color .3s}" +
     ".plx-card.sel{background:#00cc77;border-color:#00f0a0;box-shadow:0 0 18px rgba(0,240,160,.6);transform:scale(1.04)}" +
     ".plx-card.sel b,.plx-card.sel span{color:#03200f}" +
+    ".plx-card.habis{background:#2a2f2d;border-color:#4a524e;opacity:.6;cursor:not-allowed;filter:grayscale(1)}" +
+    ".plx-card.habis span{color:#9aa39f}" +
+    ".plx-badge{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:#fff;background:#6b7270;border-radius:6px;padding:2px 8px}" +
     "@keyframes plxPop{0%{transform:scale(.85);opacity:.5}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1.04)}}" +
     ".plx-card.sel{animation:plxPop .35s ease-out}" +
     ".plx-msg{color:#8fb8a2;font-size:13px;padding:10px;grid-column:1/-1}" +
@@ -47,7 +50,9 @@
       var j = await r.json();
       if (!j.success || !j.data.length) { list.innerHTML = '<div class="plx-msg">Belum ada produk.</div>'; return; }
       list.innerHTML = j.data.map(function (p) {
-        return '<div class="plx-card" data-code="' + p.code + '"><b>' + p.name + "</b><span>" + rp(p.sell_price) + "</span></div>";
+        var habis = !!p.habis;
+        return '<div class="plx-card' + (habis ? " habis" : "") + '" data-code="' + p.code + '" data-habis="' + (habis ? "1" : "0") + '"><b>' + p.name + "</b><span>" + rp(p.sell_price) + "</span>" +
+          (habis ? '<div class="plx-badge">Habis</div>' : "") + "</div>";
       }).join("");
     } catch (e) { list.innerHTML = '<div class="plx-msg">Tidak dapat memuat produk.</div>'; }
   }
@@ -67,7 +72,6 @@
         inp.placeholder = "Kode voucher (jika ada)";
       } else if (/user|id|nomor/.test(ph)) {
         inp.placeholder = "Masukkan nomor";
-        // Keyboard angka khusus kolom Nomor di halaman Pulsa & Data
         inp.type = "tel";
         inp.setAttribute("inputmode", "numeric");
         inp.setAttribute("pattern", "[0-9]*");
@@ -75,7 +79,6 @@
     });
   }
 
-  // Sembunyikan hanya kolom nomor (ID) di bagian metode pembayaran dan ringkasan
   function sembunyikanNomor(mulai) {
     var el = mulai;
     while (el) {
@@ -142,6 +145,7 @@
     list.addEventListener("click", function (e) {
       var c = e.target.closest(".plx-card");
       if (!c) return;
+      if (c.getAttribute("data-habis") === "1") return;
       list.querySelectorAll(".plx-card").forEach(function (x) { x.classList.remove("sel"); void x.offsetWidth; });
       c.classList.add("sel");
       window.zuPulsaPilih = c.getAttribute("data-code");

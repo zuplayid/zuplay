@@ -238,3 +238,33 @@
   sapaBaru();
   setTimeout(sapaBaru, 60000);
 })();
+
+(function () {
+  function lum(c) {
+    var m = c.match(/[\d.]+/g);
+    if (!m || m.length < 3) return 0;
+    return 0.2126 * m[0] / 255 + 0.7152 * m[1] / 255 + 0.0722 * m[2] / 255;
+  }
+  function gelap() {
+    var main = document.getElementById('main') || document.body;
+    main.querySelectorAll('*').forEach(function (el) {
+      var t = el.tagName;
+      if (t === 'BUTTON' || t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') return;
+      var bg = getComputedStyle(el).backgroundColor;
+      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && lum(bg) > 0.75) {
+        el.style.setProperty('background', '#0a1f16', 'important');
+        el.style.setProperty('border-color', '#15382a', 'important');
+        el.style.setProperty('color', '#e8f5ee', 'important');
+      }
+    });
+    main.querySelectorAll('input,select,textarea').forEach(function (el) {
+      el.style.setProperty('background', '#081a12', 'important');
+      el.style.setProperty('color', '#e8f5ee', 'important');
+      el.style.setProperty('border-color', '#1d4a37', 'important');
+    });
+  }
+  gelap();
+  setTimeout(gelap, 800);
+  var main = document.getElementById('main');
+  if (main) new MutationObserver(gelap).observe(main, { childList: true, subtree: true });
+})();

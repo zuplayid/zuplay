@@ -214,3 +214,27 @@
     if (e.key === 'Enter') btn.click();
   });
 })();
+
+(function () {
+  var sambut = document.getElementById('sambut');
+  if (!sambut) return;
+
+  function sapaBaru() {
+    var j = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', hourCycle: 'h23' }).format(new Date()));
+    var nama = 'Zull';
+    var kata, ikon;
+    if (j >= 4 && j < 11) { kata = 'Selamat pagi'; ikon = '☀️'; }
+    else if (j >= 11 && j < 15) { kata = 'Selamat siang'; ikon = '🌤️'; }
+    else if (j >= 15 && j < 18) { kata = 'Selamat sore'; ikon = '🌇'; }
+    else { kata = 'Selamat malam'; ikon = '🌙'; }
+    var h = sambut.querySelector('h2');
+    if (h) h.textContent = ikon + ' ' + kata + ', ' + nama + '! Semangat hari ini 🚀';
+  }
+
+  var css = document.createElement('style');
+  css.textContent = '#sambut h2{animation:zuMasuk .8s ease both}@keyframes zuMasuk{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}';
+  document.head.appendChild(css);
+
+  sapaBaru();
+  setTimeout(sapaBaru, 60000);
+})();

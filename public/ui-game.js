@@ -176,3 +176,41 @@
     timer = setTimeout(function () { try { pasang(); } catch (e) {} }, 400);
   }).observe(document.body, { childList: true, subtree: true });
 })();
+
+(function () {
+  var login = document.getElementById('login');
+  var btn = document.getElementById('masuk');
+  var token = document.getElementById('token');
+  if (!login || !btn) return;
+
+  var st = document.createElement('style');
+  st.textContent = '#zu-welcome{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#050c09;opacity:0;pointer-events:none;transition:opacity .4s}#zu-welcome.on{opacity:1}#zu-welcome img{width:200px;transform:scale(.5);opacity:0;transition:transform .8s cubic-bezier(.2,1.4,.4,1),opacity .6s}#zu-welcome.on img{transform:scale(1);opacity:1}#zu-welcome p{color:#e8f5ee;font:600 18px system-ui,sans-serif;margin:0;opacity:0;transition:opacity .6s .4s}#zu-welcome.on p{opacity:1}#zu-welcome .bar{width:160px;height:4px;background:#15382a;border-radius:4px;overflow:hidden}#zu-welcome .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00f0a0,#00cc77);transition:width 1.6s ease}#zu-welcome.on .bar i{width:100%}';
+  document.head.appendChild(st);
+
+  var ov = document.createElement('div');
+  ov.id = 'zu-welcome';
+  ov.innerHTML = '<img src="/logo.png" alt="ZuPlay"><p>Selamat datang, Zull</p><div class="bar"><i></i></div>';
+  document.body.appendChild(ov);
+
+  function sudahMasuk() {
+    return login.hidden || getComputedStyle(login).display === 'none';
+  }
+
+  function mulai() {
+    var n = 0;
+    var t = setInterval(function () {
+      n++;
+      if (sudahMasuk()) {
+        clearInterval(t);
+        ov.classList.add('on');
+        setTimeout(function () { ov.classList.remove('on'); }, 2600);
+      }
+      if (n > 40) clearInterval(t);
+    }, 200);
+  }
+
+  btn.addEventListener('click', mulai);
+  if (token) token.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') btn.click();
+  });
+})();

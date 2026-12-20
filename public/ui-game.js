@@ -268,3 +268,25 @@
   var main = document.getElementById('main');
   if (main) new MutationObserver(gelap).observe(main, { childList: true, subtree: true });
 })();
+
+(function () {
+  var css = document.createElement('style');
+  css.id = 'zu-rapi';
+  css.textContent = [
+    'button{background:#0f2e21;color:#e8f5ee;border:1px solid #1d4a37;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;transition:all .2s}',
+    'button:hover{background:#15382a;border-color:#2ee59d;color:#fff}',
+    'button.tombol,button[class*="simpan"],button[id*="simpan"]{background:linear-gradient(135deg,#00cc77,#00f0a0);color:#03200f;border:none}',
+    'button.tombol:hover{filter:brightness(1.08)}',
+    'a{color:#2ee59d}',
+    'svg{color:#2ee59d;fill:currentColor}',
+    'nav a{color:#c8d6cf}',
+    'nav a.on{background:linear-gradient(90deg,#00f0a0,#00cc77);color:#03200f;font-weight:800}',
+    'label,small,.abu{color:#8fb3a3}',
+    'h1,h2,h3,h4{color:#e8f5ee}',
+    'input,select,textarea{background:#081a12;color:#e8f5ee;border:1px solid #1d4a37;border-radius:8px;padding:8px 10px}',
+    'input:focus,select:focus,textarea:focus{outline:none;border-color:#2ee59d;box-shadow:0 0 0 3px rgba(46,229,157,.15)}'
+  ].join('');
+  var lama = document.getElementById('zu-rapi');
+  if (lama) lama.remove();
+  document.head.appendChild(css);
+})();

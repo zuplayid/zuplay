@@ -100,9 +100,17 @@
   }
 
   function pasang() {
-    if (document.getElementById("plx-tabs")) return;
     var op = cariOp();
-    if (!op) return;
+
+    // Halaman bukan operator (mis. Free Fire): buang tombol Pulsa | Kuota sisa dari halaman sebelumnya
+    if (!op) {
+      var sisaTabs = document.getElementById("plx-tabs");
+      if (sisaTabs) sisaTabs.remove();
+      document.querySelectorAll(".plx-grid").forEach(function (g) { g.remove(); });
+      return;
+    }
+
+    if (document.getElementById("plx-tabs")) return;
     var judul = cariTeks("Pilih Diamond");
     if (!judul) return;
 

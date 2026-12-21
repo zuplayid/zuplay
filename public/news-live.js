@@ -19,7 +19,7 @@
     "#zu-berita .zb-head{font-size:15px;font-weight:700;color:#e8f5ee;margin:0 0 12px;display:flex;align-items:center;gap:8px}" +
     "#zu-berita .zb-rel{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 0 6px;scrollbar-width:none}" +
     "#zu-berita .zb-rel::-webkit-scrollbar{display:none}" +
-    "#zu-berita .zb-card{flex:0 0 55%;scroll-snap-align:start;border-radius:12px;overflow:hidden;background:#0d2318;border:1px solid #1d4a34;cursor:pointer;transition:transform .2s}" +
+    "#zu-berita .zb-card{flex:0 0 46%;scroll-snap-align:start;border-radius:12px;overflow:hidden;background:#0d2318;border:1px solid #1d4a34;cursor:pointer;transition:transform .2s}" +
     "#zu-berita .zb-card:active{transform:scale(.96)}" +
     "#zu-berita .zb-img{aspect-ratio:16/10;background:linear-gradient(135deg,#0b2a1f,#00cc77);background-size:cover;background-position:center;position:relative}" +
     "#zu-berita .zb-kat{position:absolute;left:6px;top:6px;font-size:10px;font-weight:800;background:#00cc77;color:#03200f;padding:2px 7px;border-radius:999px}" +

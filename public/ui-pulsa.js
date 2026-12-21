@@ -100,9 +100,15 @@
   }
 
   function pasang() {
-    if (document.getElementById("plx-tabs")) return;
     var op = cariOp();
-    if (!op) return;
+
+    // Sudah keluar dari operator: muat ulang halaman supaya tampilan game bersih
+    if (!op) {
+      if (document.getElementById("plx-tabs")) { location.reload(); }
+      return;
+    }
+
+    if (document.getElementById("plx-tabs")) return;
     var judul = cariTeks("Pilih Diamond");
     if (!judul) return;
 

@@ -6,6 +6,7 @@
   // link: alamat tujuan saat diketuk (boleh dikosongkan)
   // tgl: tanggal dengan format 2026-12-21
   var NEWS = [
+    { kat: "Event", judul: "Selamat datang di ZuPlay, top up lebih mudah!", img: "", link: "", tgl: "2026-12-21" },
     // { kat: "Event", judul: "Contoh judul berita", img: "", link: "", tgl: "2026-12-21" },
   ];
   // =========================

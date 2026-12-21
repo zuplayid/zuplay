@@ -20,7 +20,7 @@
     "#zu-berita .zb-head{font-size:13px;color:#8fb8a2;margin:0 0 10px;letter-spacing:.04em}" +
     "#zu-berita .zb-rel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:none}" +
     "#zu-berita .zb-rel::-webkit-scrollbar{display:none}" +
-    "#zu-berita .zb-card{flex:0 0 68%;max-width:260px;scroll-snap-align:start;border-radius:14px;overflow:hidden;background:#0d2318;border:1px solid #1d4a34;cursor:pointer;transition:transform .2s}" +
+    "#zu-berita .zb-card{flex:0 0 46%;max-width:170px;scroll-snap-align:start;border-radius:14px;overflow:hidden;background:#0d2318;border:1px solid #1d4a34;cursor:pointer;transition:transform .2s}" +
     "#zu-berita .zb-card:active{transform:scale(.96)}" +
     "#zu-berita .zb-img{height:120px;background:linear-gradient(135deg,#0b2a1f,#00cc77);background-size:cover;background-position:center;position:relative}" +
     "#zu-berita .zb-kat{position:absolute;left:8px;top:8px;font-size:11px;font-weight:800;background:#00cc77;color:#03200f;padding:3px 8px;border-radius:999px}" +

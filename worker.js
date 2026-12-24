@@ -1,5 +1,5 @@
 const BACKEND_URL = "https://zuplay-backend.zuplay-id.workers.dev";
-const LIVE_TAG = '<script src="/zuplay-live.js"></script><script src="/game-live.js"></script><script src="/admin-theme.js"></script><script src="/label-live.js"></script><script src="/member-top.js"></script>';
+const LIVE_TAG = '<script src="/zuplay-live.js"></script><script src="/game-live.js"></script><script src="/admin-theme.js"></script><script src="/label-live.js"></script>';
 
 export default {
   async fetch(request, env) {

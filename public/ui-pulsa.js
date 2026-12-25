@@ -109,7 +109,7 @@
     }
 
     if (document.getElementById("plx-tabs")) return;
-    var judul = cariTeks("Pilih Diamond");
+    var judul = cariTeks("Pilih Produk");
     if (!judul) return;
 
     var step1 = judul;

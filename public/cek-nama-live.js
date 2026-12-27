@@ -3,6 +3,7 @@
   window.__zuCekNama = true;
 
   const API = "https://zuplay-backend.zuplay-id.workers.dev";
+  const TIMEOUT_MS = 150000;
 
   const style = document.createElement("style");
   style.textContent = `
@@ -98,14 +99,14 @@
     const box = ensureBox(zone);
 
     let idVal = id.value.trim();
-    let zoneVal = zone.value.trim();
     const m = idVal.match(/^(\d{4,20})\s*\(\s*(\d{1,6})\s*\)$/);
     if (m) {
       idVal = m[1];
-      zoneVal = m[2];
       setVal(id, m[1]);
-      setVal(zone, m[2]);
+      setVal(zone, "(" + m[2] + ")");
     }
+
+    const zoneVal = zone.value.replace(/[()\s]/g, "");
 
     const game = getGame();
     if (!/^\d{4,20}$/.test(idVal) || !game) {
@@ -123,11 +124,17 @@
     lastKey = key;
 
     const my = ++seq;
-    show(box, "Mengecek nama, mohon tunggu...", "", true);
+    show(box, "Menunggu HAYBI, bisa sampai 1-2 menit...", "", true);
+
+    const ctrl = new AbortController();
+    const abortTimer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
 
     try {
       const qs = new URLSearchParams({ game, id: idVal, zone: zoneVal });
-      const r = await fetch(API + "/api/catalog/cek-nama?" + qs.toString(), { cache: "no-store" });
+      const r = await fetch(API + "/api/catalog/cek-nama?" + qs.toString(), {
+        cache: "no-store",
+        signal: ctrl.signal
+      });
       const j = await r.json();
       if (my !== seq) return;
       if (j.success && j.nama) {
@@ -140,6 +147,8 @@
       if (my !== seq) return;
       show(box, "Gagal cek nama, coba lagi.", "err", false);
       lastKey = "";
+    } finally {
+      clearTimeout(abortTimer);
     }
   };
 

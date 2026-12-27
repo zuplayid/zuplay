@@ -7,16 +7,22 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #zu-cn { margin-top: 12px; padding: 14px 16px; border-radius: 14px;
-      border: 1px solid rgba(52,211,153,.35); background: rgba(16,185,129,.08);
-      color: #34d399; font-weight: 600; font-size: 15px; display: none;
-      align-items: center; gap: 10px; }
-    #zu-cn.show { display: flex; }
-    #zu-cn.err { color: #f87171; border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.08); }
-    #zu-cn .zu-spin { width: 18px; height: 18px; flex: 0 0 auto; border-radius: 50%;
+    #zu-cn { display: none; margin-top: 12px; padding: 14px 16px; border-radius: 16px;
+      border: 1px solid rgba(52,211,153,.35); background: rgba(16,185,129,.08); }
+    #zu-cn.show { display: block; }
+    #zu-cn.loading { display: flex; align-items: center; gap: 14px; min-height: 56px; }
+    #zu-cn.err { color: #f87171; border-color: rgba(248,113,113,.4);
+      background: rgba(248,113,113,.08); font-weight: 600; font-size: 15px; }
+    #zu-cn .zu-spin { width: 22px; height: 22px; flex: 0 0 auto; border-radius: 50%;
       border: 3px solid rgba(52,211,153,.25); border-top-color: #34d399;
       animation: zuspin .8s linear infinite; }
+    #zu-cn .zu-bar { width: 55%; height: 14px; border-radius: 7px;
+      background: rgba(255,255,255,.08); animation: zupulse 1.2s ease-in-out infinite; }
+    #zu-cn .zu-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #34d399; }
+    #zu-cn .zu-name { margin-top: 4px; font-size: 18px; font-weight: 700; color: #ecfdf5; word-break: break-word; }
+    #zu-cn .zu-sub { margin-top: 2px; font-size: 13px; color: #9ca3af; }
     @keyframes zuspin { to { transform: rotate(360deg); } }
+    @keyframes zupulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
   `;
   document.head.appendChild(style);
 
@@ -56,27 +62,48 @@
     return box;
   };
 
-  const show = (box, text, cls, loading) => {
-    box.className = "show" + (cls ? " " + cls : "");
-    box.textContent = "";
-    if (loading) {
-      const sp = document.createElement("span");
-      sp.className = "zu-spin";
-      box.appendChild(sp);
-    }
-    const t = document.createElement("span");
-    t.textContent = text;
-    box.appendChild(t);
-  };
-
   const hide = (box) => {
     box.className = "";
-    box.textContent = "";
+    box.innerHTML = "";
   };
 
-  const cleanName = (s) => {
+  const showLoading = (box) => {
+    box.className = "show loading";
+    box.innerHTML = "";
+    const sp = document.createElement("span");
+    sp.className = "zu-spin";
+    const bar = document.createElement("span");
+    bar.className = "zu-bar";
+    box.appendChild(sp);
+    box.appendChild(bar);
+  };
+
+  const showError = (box, text) => {
+    box.className = "show err";
+    box.innerHTML = "";
+    box.textContent = text;
+  };
+
+  const showFound = (box, name, id) => {
+    box.className = "show";
+    box.innerHTML = "";
+    const label = document.createElement("div");
+    label.className = "zu-label";
+    label.textContent = "AKUN DITEMUKAN";
+    const nm = document.createElement("div");
+    nm.className = "zu-name";
+    nm.textContent = "Username: " + name;
+    const sub = document.createElement("div");
+    sub.className = "zu-sub";
+    sub.textContent = "ID: " + id;
+    box.appendChild(label);
+    box.appendChild(nm);
+    box.appendChild(sub);
+  };
+
+  const parseName = (s) => {
     const n = String(s || "");
-    const m = n.match(/Username\s+(.+?)\.\s/);
+    const m = n.match(/Username\s+([^.\n]+)/i);
     if (m) return m[1].trim();
     const part = n.includes(" / ") ? n.split(" / ").pop() : n;
     return part.replace(/[\u3164\u200b\s]+/g, " ").trim();
@@ -93,20 +120,24 @@
     });
   };
 
+  const splitIfCombined = () => {
+    const { id, zone } = findInputs();
+    if (!id || !zone) return;
+    const m = id.value.trim().match(/^(\d{4,20})[\s(]+(\d{1,6})\)?$/);
+    if (m) {
+      setVal(id, m[1]);
+      setVal(zone, m[2]);
+    }
+  };
+
   const check = async () => {
     const { id, zone } = findInputs();
     if (!id || !zone) return;
     const box = ensureBox(zone);
 
-    let idVal = id.value.trim();
-    const m = idVal.match(/^(\d{4,20})\s*\(\s*(\d{1,6})\s*\)$/);
-    if (m) {
-      idVal = m[1];
-      setVal(id, m[1]);
-      setVal(zone, "(" + m[2] + ")");
-    }
-
+    const idVal = id.value.trim();
     const zoneVal = zone.value.replace(/[()\s]/g, "");
+    if (zone.value !== zoneVal) setVal(zone, zoneVal);
 
     const game = getGame();
     if (!/^\d{4,20}$/.test(idVal) || !game) {
@@ -124,7 +155,7 @@
     lastKey = key;
 
     const my = ++seq;
-    show(box, "Menunggu HAYBI, bisa sampai 1-2 menit...", "", true);
+    showLoading(box);
 
     const ctrl = new AbortController();
     const abortTimer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
@@ -138,14 +169,14 @@
       const j = await r.json();
       if (my !== seq) return;
       if (j.success && j.nama) {
-        show(box, "Nama akun: " + cleanName(j.nama), "", false);
+        showFound(box, parseName(j.nama), idVal);
       } else {
-        show(box, j.message || "Nama tidak ditemukan.", "err", false);
+        showError(box, j.message || "Nama tidak ditemukan.");
         lastKey = "";
       }
     } catch (e) {
       if (my !== seq) return;
-      show(box, "Gagal cek nama, coba lagi.", "err", false);
+      showError(box, "Gagal cek nama, coba lagi.");
       lastKey = "";
     } finally {
       clearTimeout(abortTimer);
@@ -157,14 +188,25 @@
     timer = setTimeout(check, 700);
   };
 
+  const now = () => {
+    clearTimeout(timer);
+    splitIfCombined();
+    check();
+  };
+
   const attach = () => {
     const { id, zone } = findInputs();
-    [id, zone].forEach((el) => {
-      if (el && !el.dataset.zu) {
-        el.dataset.zu = "1";
-        el.addEventListener("input", schedule);
-      }
-    });
+    if (id && !id.dataset.zu) {
+      id.dataset.zu = "1";
+      id.addEventListener("input", schedule);
+      id.addEventListener("blur", now);
+      id.addEventListener("keydown", (e) => { if (e.key === "Enter") now(); });
+    }
+    if (zone && !zone.dataset.zu) {
+      zone.dataset.zu = "1";
+      zone.addEventListener("input", schedule);
+      zone.addEventListener("blur", now);
+    }
     hideOld();
   };
 

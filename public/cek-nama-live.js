@@ -1,59 +1,163 @@
 (function () {
-  var BE = "https://zuplay-backend.zuplay-id.workers.dev";
-  var timer = null;
-  var last = "";
+  if (window.__zuCekNama) return;
+  window.__zuCekNama = true;
 
-  function cariInput(pola) {
-    return Array.from(document.querySelectorAll("input")).find(function (i) {
-      return pola.test((i.placeholder || "") + " " + (i.getAttribute("aria-label") || ""));
-    }) || null;
-  }
+  const API = "https://zuplay-backend.zuplay-id.workers.dev";
 
-  function tampilkan(teks) {
-    var box = document.getElementById("zu-cek-nama");
+  const style = document.createElement("style");
+  style.textContent = `
+    #zu-cn { margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+      border: 1px solid rgba(52,211,153,.35); background: rgba(16,185,129,.08);
+      color: #34d399; font-weight: 600; font-size: 15px; display: none;
+      align-items: center; gap: 10px; }
+    #zu-cn.show { display: flex; }
+    #zu-cn.err { color: #f87171; border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.08); }
+    #zu-cn .zu-spin { width: 18px; height: 18px; flex: 0 0 auto; border-radius: 50%;
+      border: 3px solid rgba(52,211,153,.25); border-top-color: #34d399;
+      animation: zuspin .8s linear infinite; }
+    @keyframes zuspin { to { transform: rotate(360deg); } }
+  `;
+  document.head.appendChild(style);
+
+  let timer = null;
+  let seq = 0;
+  let lastKey = "";
+
+  const setVal = (el, v) => {
+    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    desc.set.call(el, v);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+
+  const findInputs = () => ({
+    id: document.querySelector('input[placeholder="User ID / Player ID"]'),
+    zone: document.querySelector('input[placeholder^="Server ID"]')
+  });
+
+  const getGame = () => {
+    const lbl = [...document.querySelectorAll("span,div,p,td,th,dt,label")]
+      .find((e) => e.children.length === 0 && e.textContent.trim() === "Game");
+    if (!lbl || !lbl.parentElement) return "";
+    return [...lbl.parentElement.children]
+      .filter((c) => c !== lbl).map((c) => c.textContent).join(" ").trim();
+  };
+
+  const ensureBox = (zoneEl) => {
+    let box = document.getElementById("zu-cn");
     if (!box) {
       box = document.createElement("div");
-      box.id = "zu-cek-nama";
-      box.style.cssText = "margin-top:8px;padding:10px 12px;border-radius:10px;background:#0d2318;border:1px solid #1d4a34;color:#00f0a0;font-weight:700;font-size:14px";
-      var idInput = cariInput(/user id|player id|masukkan id/i);
-      if (!idInput) return;
-      idInput.insertAdjacentElement("afterend", box);
+      box.id = "zu-cn";
     }
-    box.textContent = teks;
-  }
+    const anchor = zoneEl.parentElement;
+    if (box.previousElementSibling !== anchor) {
+      anchor.insertAdjacentElement("afterend", box);
+    }
+    return box;
+  };
 
-  function cek() {
-    var idInput = cariInput(/user id|player id|masukkan id/i);
-    if (!idInput) return;
-    var zoneInput = cariInput(/server id|zone/i);
-    var id = (idInput.value || "").trim();
-    var zone = zoneInput ? (zoneInput.value || "").trim() : "";
-    var game = ((document.getElementById("purchaseGame") || {}).textContent || "").trim();
+  const show = (box, text, cls, loading) => {
+    box.className = "show" + (cls ? " " + cls : "");
+    box.textContent = "";
+    if (loading) {
+      const sp = document.createElement("span");
+      sp.className = "zu-spin";
+      box.appendChild(sp);
+    }
+    const t = document.createElement("span");
+    t.textContent = text;
+    box.appendChild(t);
+  };
 
-    if (!/^\d{4,20}$/.test(id) || !game) {
-      var b = document.getElementById("zu-cek-nama");
-      if (b) b.textContent = "";
-      last = "";
+  const hide = (box) => {
+    box.className = "";
+    box.textContent = "";
+  };
+
+  const cleanName = (s) => {
+    const n = String(s || "");
+    const m = n.match(/Username\s+(.+?)\.\s/);
+    if (m) return m[1].trim();
+    const part = n.includes(" / ") ? n.split(" / ").pop() : n;
+    return part.replace(/[\u3164\u200b\s]+/g, " ").trim();
+  };
+
+  const hideOld = () => {
+    document.querySelectorAll("div,p,span").forEach((el) => {
+      if (el.id === "zu-cn" || el.closest("#zu-cn")) return;
+      if (el.querySelector("input")) return;
+      const t = el.textContent.trim();
+      if (t.startsWith("Nama akun:") || t.startsWith("Nama tidak ditemukan")) {
+        el.style.display = "none";
+      }
+    });
+  };
+
+  const check = async () => {
+    const { id, zone } = findInputs();
+    if (!id || !zone) return;
+    const box = ensureBox(zone);
+
+    let idVal = id.value.trim();
+    let zoneVal = zone.value.trim();
+    const m = idVal.match(/^(\d{4,20})\s*\(\s*(\d{1,6})\s*\)$/);
+    if (m) {
+      idVal = m[1];
+      zoneVal = m[2];
+      setVal(id, m[1]);
+      setVal(zone, m[2]);
+    }
+
+    const game = getGame();
+    if (!/^\d{4,20}$/.test(idVal) || !game) {
+      hide(box);
+      lastKey = "";
+      return;
+    }
+    if (zoneVal && !/^\d{1,6}$/.test(zoneVal)) {
+      hide(box);
       return;
     }
 
-    var kunci = game + "|" + id + "|" + zone;
-    if (kunci === last) return;
-    last = kunci;
+    const key = game + "|" + idVal + "|" + zoneVal;
+    if (key === lastKey) return;
+    lastKey = key;
 
-    tampilkan("Mengecek nama...");
-    fetch(BE + "/api/catalog/cek-nama?game=" + encodeURIComponent(game) + "&id=" + encodeURIComponent(id) + "&zone=" + encodeURIComponent(zone))
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        tampilkan(j.success ? "Nama akun: " + j.nama : (j.message || "Nama tidak ditemukan"));
-      })
-      .catch(function () { tampilkan("Gagal cek nama."); });
-  }
+    const my = ++seq;
+    show(box, "Mengecek nama, mohon tunggu...", "", true);
 
-  document.addEventListener("input", function (e) {
-    if (e.target && e.target.tagName === "INPUT") {
-      clearTimeout(timer);
-      timer = setTimeout(cek, 800);
+    try {
+      const qs = new URLSearchParams({ game, id: idVal, zone: zoneVal });
+      const r = await fetch(API + "/api/catalog/cek-nama?" + qs.toString(), { cache: "no-store" });
+      const j = await r.json();
+      if (my !== seq) return;
+      if (j.success && j.nama) {
+        show(box, "Nama akun: " + cleanName(j.nama), "", false);
+      } else {
+        show(box, j.message || "Nama tidak ditemukan.", "err", false);
+        lastKey = "";
+      }
+    } catch (e) {
+      if (my !== seq) return;
+      show(box, "Gagal cek nama, coba lagi.", "err", false);
+      lastKey = "";
     }
-  });
+  };
+
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = setTimeout(check, 700);
+  };
+
+  const attach = () => {
+    const { id, zone } = findInputs();
+    [id, zone].forEach((el) => {
+      if (el && !el.dataset.zu) {
+        el.dataset.zu = "1";
+        el.addEventListener("input", schedule);
+      }
+    });
+    hideOld();
+  };
+
+  setInterval(attach, 800);
 })();

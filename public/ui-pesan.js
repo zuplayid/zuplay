@@ -6,6 +6,7 @@
   css.textContent =
     "#zu-pesan-box{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#000;padding:8px 12px 10px;box-sizing:border-box;display:none}" +
     "#zu-pesan-box .zp-card{border:1px dashed #3a4a42;border-radius:14px;padding:12px 14px;color:#e8f5ee;background:#000}" +
+    "#zu-pesan-box .zp-empty{display:none;text-align:center;font-size:14px;color:#e8f5ee;padding:10px 0}" +
     "#zu-pesan-box .zp-top{display:flex;align-items:center;gap:12px}" +
     "#zu-pesan-box .zp-ico{width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}" +
     "#zu-pesan-box .zp-txt{flex:1;min-width:0}" +
@@ -157,6 +158,7 @@
     box.id = "zu-pesan-box";
     box.innerHTML =
       '<div class="zp-card">' +
+        '<div class="zp-empty">Belum ada item produk yang dipilih.</div>' +
         '<div class="zp-top">' +
           '<div class="zp-ico">' + ICON_GEM + '</div>' +
           '<div class="zp-txt"><div class="zp-game"></div><div class="zp-item"></div></div>' +
@@ -201,8 +203,24 @@
     var item = itemTerpilih();
     var harga = hargaTerpilih();
     var teks = item && harga ? rp(harga) : "";
+    var card = box.querySelector(".zp-card");
+    var top = box.querySelector(".zp-top");
+    var empty = box.querySelector(".zp-empty");
+    var detail = box.querySelector(".zp-detail");
+
+    if (!item) {
+      top.style.display = "none";
+      detail.style.display = "none";
+      empty.style.display = "block";
+      card.classList.remove("open");
+      return;
+    }
+
+    top.style.display = "flex";
+    detail.style.display = "";
+    empty.style.display = "none";
     box.querySelector(".zp-game").textContent = namaGame() || "-";
-    box.querySelector(".zp-item").textContent = item || "Belum ada item produk yang dipilih.";
+    box.querySelector(".zp-item").textContent = item;
     box.querySelector(".zp-harga").textContent = teks;
     box.querySelector('[data-d="harga"]').textContent = teks || "-";
     box.querySelector('[data-d="total"]').textContent = teks || "-";

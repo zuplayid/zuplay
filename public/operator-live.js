@@ -39,8 +39,9 @@
         return isKuota(x.name) && (!h || hariOf(x.name) === h);
       });
     }
-    if (!list.length) return;
-    zuOperatorData[nama].packs = list.map(function (x) { return [x.name, x.price]; });
+    var packs = list.map(function (x) { return [x.name, x.price]; });
+    zuOperatorData[nama].packs = packs;
+    if (typeof zuGameData !== "undefined" && zuGameData[nama]) zuGameData[nama].packs = packs;
   }
 
   async function isi() {

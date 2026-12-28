@@ -334,3 +334,5 @@
 })();
 
 var zuUrutanScript = document.createElement("script"); zuUrutanScript.src = "/ui-urutan.js"; document.body.appendChild(zuUrutanScript);
+
+var zuPesanScript = document.createElement("script"); zuPesanScript.src = "/ui-pesan.js"; document.body.appendChild(zuPesanScript);

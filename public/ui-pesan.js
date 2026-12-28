@@ -22,9 +22,10 @@
     "#zu-pesan-box .zp-r{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;color:#c9d8cf}" +
     "#zu-pesan-box .zp-tot{font-size:14px;font-weight:800;color:#facc15;border-top:1px solid #2a3a33;margin-top:4px;padding-top:8px}" +
     "#zu-pesan-box .zp-bot{display:flex;align-items:center;gap:10px;margin-top:10px}" +
-    "#zu-pesan-box .zp-btn{flex:1;height:44px;border:0;border-radius:10px;background:#facc15;color:#000;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}" +
+    "#zu-pesan-box .zp-btn{flex:1;height:44px;border:0;border-radius:10px;background:#00cc77;color:#03200f;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}" +
     "#zu-pesan-box .zp-btn:active{transform:scale(.97)}" +
-    "#zu-pesan-box .zp-chat{width:48px;height:48px;flex:0 0 auto;border-radius:50%;background:#fff;border:3px solid #facc15;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}" +
+    "#zu-pesan-box .zp-chat{width:52px;height:52px;flex:0 0 auto;border-radius:50%;background:#fff;border:3px solid #00cc77;overflow:hidden;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}" +
+    "#zu-pesan-box .zp-chat img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}" +
     "#zu-pesan-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px;box-sizing:border-box}" +
     "#zu-pesan-modal .zm-card{width:100%;max-width:420px;background:#2e2b3d;border-radius:18px;padding:24px 18px;color:#fff;box-sizing:border-box}" +
     "#zu-pesan-modal h3{margin:0 0 6px;text-align:center;font-size:22px}" +
@@ -33,7 +34,7 @@
     "#zu-pesan-modal .zm-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #2e2b3d;font-size:15px}" +
     "#zu-pesan-modal .zm-row:last-child{border-bottom:0}" +
     "#zu-pesan-modal .zm-row span:last-child{text-align:right;font-weight:700}" +
-    "#zu-pesan-modal .zm-ok{width:100%;padding:14px;border:0;border-radius:12px;background:#facc15;color:#000;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px}" +
+    "#zu-pesan-modal .zm-ok{width:100%;padding:14px;border:0;border-radius:12px;background:#00cc77;color:#03200f;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px}" +
     "#zu-pesan-modal .zm-no{width:100%;padding:14px;border:0;border-radius:12px;background:#000;color:#fff;font-size:16px;font-weight:800;cursor:pointer}";
   document.head.appendChild(css);
 
@@ -45,8 +46,7 @@
     '<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>';
   var ICON_CHEV =
     '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
-  var ICON_HEAD =
-    '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2-5 2"/></svg>';
+  var CS_IMG = '<img src="/cs-admin.png" alt="CS">';
 
   function rp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
 
@@ -183,7 +183,7 @@
     chat.className = "zp-chat";
     chat.target = "_blank";
     chat.setAttribute("aria-label", "Chat WhatsApp");
-    chat.innerHTML = ICON_HEAD;
+    chat.innerHTML = CS_IMG;
     box.querySelector(".zp-bot").appendChild(chat);
 
     box.querySelector(".zp-tog").addEventListener("click", function () {

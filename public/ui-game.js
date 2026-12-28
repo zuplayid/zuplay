@@ -13,10 +13,11 @@
     ".gm-tambah{background:#00cc77;color:#03200f}" +
     ".gm-off{background:#eef3f0;color:#b42318}" +
     ".gm-on{background:#00cc77;color:#03200f}" +
+    ".gm-up{background:#eef3f0;color:#0b1210;cursor:pointer}" +
     ".gm-list{max-height:320px;overflow:auto}" +
-    ".gm-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef3f0;font-size:14px}" +
+    ".gm-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eef3f0;font-size:14px;flex-wrap:wrap}" +
     ".gm-item img{width:36px;height:36px;border-radius:8px;object-fit:cover;background:#eef3f0}" +
-    ".gm-item .nm{flex:1}" +
+    ".gm-item .nm{flex:1;min-width:100px}" +
     ".gm-item .off{color:#9aa39f;text-decoration:line-through}" +
     ".gm-msg{font-size:13px;margin-top:6px;color:#6b7a72}";
   document.head.appendChild(css);
@@ -62,6 +63,37 @@
     img.src = url;
   }
 
+  function perkecilBanner(file, cb) {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      var w = img.width, h = img.height;
+      var maxW = 1000;
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      var q = 0.85;
+      var data = c.toDataURL("image/jpeg", q);
+      while (data.length > 390000 && q > 0.4) {
+        q -= 0.1;
+        data = c.toDataURL("image/jpeg", q);
+      }
+      if (data.length > 390000) { msg("Gambar masih terlalu besar. Pilih gambar lain."); return; }
+      cb(data);
+    };
+    img.src = url;
+  }
+
+  function simpanGambar(path, slug, data, nama) {
+    msg("Menyimpan " + nama.toLowerCase() + "...");
+    kirim(path, { slug: slug, image: data }).then(function (j) {
+      msg(j.success ? nama + " diperbarui." : (j.message || "Gagal."));
+      if (j.success) muatDaftar();
+    });
+  }
+
   function muatDaftar() {
     fetch(BE + "/api/admin/games", { headers: { "X-Admin-Token": token() } })
       .then(function (r) { return r.json(); })
@@ -79,7 +111,8 @@
           var aktif = Number(g.is_active) === 1;
           return '<div class="gm-item" data-slug="' + g.slug + '">' + ikon +
             '<div class="nm"><span class="' + (aktif ? "" : "off") + '">' + g.name + "</span></div>" +
-            '<label class="gm-btn" style="background:#eef3f0;cursor:pointer">Logo<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" class="gm-logo"></label>' +
+            '<label class="gm-btn gm-up">Logo<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" class="gm-logo"></label>' +
+            '<label class="gm-btn gm-up">Banner<input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" class="gm-banner"></label>' +
             '<button class="gm-btn ' + (aktif ? "gm-off" : "gm-on") + '" data-aksi="' + (aktif ? "0" : "1") + '">' + (aktif ? "Nonaktifkan" : "Aktifkan") + "</button></div>";
         }).join("");
       })
@@ -153,17 +186,21 @@
     });
 
     card.addEventListener("change", function (e) {
-      if (!e.target.classList.contains("gm-logo")) return;
+      var isLogo = e.target.classList.contains("gm-logo");
+      var isBanner = e.target.classList.contains("gm-banner");
+      if (!isLogo && !isBanner) return;
       var f = e.target.files[0];
       if (!f) return;
       var slug = e.target.closest(".gm-item").getAttribute("data-slug");
-      perkecil(f, function (data) {
-        msg("Menyimpan logo...");
-        kirim("/api/admin/game/icon", { slug: slug, image: data }).then(function (j) {
-          msg(j.success ? "Logo diperbarui." : (j.message || "Gagal."));
-          if (j.success) muatDaftar();
+      if (isLogo) {
+        perkecil(f, function (data) {
+          simpanGambar("/api/admin/game/icon", slug, data, "Logo");
         });
-      });
+      } else {
+        perkecilBanner(f, function (data) {
+          simpanGambar("/api/admin/game/banner", slug, data, "Banner");
+        });
+      }
       e.target.value = "";
     });
 

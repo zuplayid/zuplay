@@ -2,16 +2,32 @@
   if (window.__zuLangkah) return;
   window.__zuLangkah = true;
 
+  var MAKS = 10;
+
   var css = document.createElement("style");
   css.textContent =
+    ".zl-font,.zl-font *{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif !important}" +
+    ".zl-step{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0d2318;border:1px solid #1d4a34;border-radius:16px;padding:10px}" +
+    ".zl-min,.zl-plus{width:52px;height:52px;flex:0 0 auto;border-radius:14px;border:0;background:linear-gradient(135deg,#00cc77,#00f0a0);color:#03200f;font-size:26px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,204,119,.25);transition:transform .15s}" +
+    ".zl-min:active,.zl-plus:active{transform:scale(.92)}" +
+    ".zl-min:disabled,.zl-plus:disabled{background:#1a3a2b;color:#4f6b5d;box-shadow:none;cursor:not-allowed}" +
+    ".zl-num{flex:1;text-align:center;font-size:26px;font-weight:800;color:#e8f5ee}" +
+    ".zl-note{font-size:12px;color:#9bb8a8;margin-top:10px;line-height:1.4}" +
     ".zl-isi{padding:4px 0 0}" +
-    ".zl-jml{background:#0d2318;border:1px solid #1d4a34;border-radius:12px;padding:14px;font-size:18px;font-weight:800;color:#e8f5ee}" +
-    ".zl-note{font-size:12px;color:#9bb8a8;margin-top:8px;line-height:1.4}" +
     ".zl-lbl{display:block;font-size:14px;color:#e8f5ee;margin-bottom:8px;font-weight:600}" +
-    ".zl-wa{display:flex;border:1px solid #1d4a34;border-radius:12px;overflow:hidden;background:#081a12}" +
+    ".zl-wa{display:flex;border:1px solid #1d4a34;border-radius:14px;overflow:hidden;background:#081a12}" +
     ".zl-wa span{padding:12px 14px;background:#0d2318;color:#00f0a0;font-weight:800;font-size:15px;border-right:1px solid #1d4a34}" +
     ".zl-wa input{flex:1;min-width:0;padding:12px;border:0;outline:none;background:transparent;color:#e8f5ee;font-size:15px}";
   document.head.appendChild(css);
+
+  function pasangFont() {
+    if (document.getElementById("zl-font-link")) return;
+    var l = document.createElement("link");
+    l.id = "zl-font-link";
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap";
+    document.head.appendChild(l);
+  }
 
   var K = {};
 
@@ -70,12 +86,35 @@
     wrap.className = "zl-isi";
     wrap.appendChild(isi);
     c.appendChild(wrap);
+    c.classList.add("zl-font");
     return c;
   }
 
   function isiJumlah() {
     var d = document.createElement("div");
-    d.innerHTML = '<div class="zl-jml">1</div><div class="zl-note">Pembelian dibatasi 1 item per transaksi.</div>';
+    d.innerHTML =
+      '<div class="zl-step">' +
+        '<button type="button" class="zl-min" aria-label="Kurangi">−</button>' +
+        '<div class="zl-num">1</div>' +
+        '<button type="button" class="zl-plus" aria-label="Tambah">+</button>' +
+      '</div>' +
+      '<div class="zl-note">Maksimal ' + MAKS + ' item per transaksi.</div>';
+
+    var num = d.querySelector(".zl-num");
+    var mn = d.querySelector(".zl-min");
+    var pl = d.querySelector(".zl-plus");
+    var n = 1;
+
+    function sync() {
+      num.textContent = String(n);
+      mn.disabled = n <= 1;
+      pl.disabled = n >= MAKS;
+      window.zuJumlah = n;
+    }
+
+    mn.addEventListener("click", function () { if (n > 1) { n--; sync(); } });
+    pl.addEventListener("click", function () { if (n < MAKS) { n++; sync(); } });
+    sync();
     return d;
   }
 
@@ -93,6 +132,9 @@
     if (!K.produk || !document.body.contains(K.produk)) K.produk = kartu("Pilih Produk", "Metode Pembayaran");
     if (!K.bayar || !document.body.contains(K.bayar)) K.bayar = kartu("Metode Pembayaran", "Ringkasan Pesanan");
     if (!K.id || !K.produk || !K.bayar) return;
+
+    pasangFont();
+    [K.id, K.produk, K.bayar].forEach(function (el) { el.classList.add("zl-font"); });
 
     if (!K.sudahBeri) {
       gantiTeks(K.id, "Masukkan ID / User", "Masukkan Data Akun");

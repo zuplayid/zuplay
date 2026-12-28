@@ -332,3 +332,5 @@
   zuFooter.innerHTML = '<a href="/kebijakan.html#syarat" style="color:#3ddc97">Syarat &amp; Ketentuan</a> · <a href="/kebijakan.html#privasi" style="color:#3ddc97">Kebijakan Privasi</a> · <a href="/kebijakan.html#refund" style="color:#3ddc97">Pengembalian Dana</a>';
   document.body.appendChild(zuFooter);
 })();
+
+var zuUrutanScript = document.createElement("script"); zuUrutanScript.src = "/ui-urutan.js"; document.body.appendChild(zuUrutanScript);

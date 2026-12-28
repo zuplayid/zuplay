@@ -36,6 +36,26 @@
     if (el) el.textContent = text;
   }
 
+  function isOperator(game) {
+    return typeof zuOperatorData !== "undefined" && !!zuOperatorData[game];
+  }
+
+  function waitOperators() {
+    return new Promise(function (resolve) {
+      var tries = 0;
+      (function check() {
+        if (window.zuOperatorReady || tries > 50) return resolve(window.zuOperatorReady);
+        tries++;
+        setTimeout(check, 200);
+      })();
+    });
+  }
+
+  function getItems(game) {
+    if (isOperator(game)) return (window.zuOperatorItems || {})[game] || null;
+    return live[game] || null;
+  }
+
   async function loadGames() {
     var r = await fetch(BACKEND + "/api/catalog/games");
     var j = await r.json();
@@ -51,6 +71,21 @@
 
   async function loadLive(game) {
     try {
+      if (isOperator(game)) {
+        await waitOperators();
+        if (zuCurrentGame !== game) return;
+        var items = getItems(game);
+        if (!items || !items.length) {
+          setNote("Produk ini belum tersedia untuk dibeli.");
+          return;
+        }
+        setNote(NOTE_DEFAULT);
+        busy = true;
+        origRender(game);
+        busy = false;
+        return;
+      }
+
       if (!slugs) await loadGames();
 
       var slug = slugs[ALIAS[norm(game)] || norm(game)];
@@ -96,13 +131,13 @@
     if (!busy) loadLive(game);
   };
 
-  // Tombol Bayar Sekarang: buat pesanan di backend
+  // Tombol Bayar Sekarang
   var oldPay = document.getElementById("pay");
   var pay = oldPay.cloneNode(true);
   oldPay.parentNode.replaceChild(pay, oldPay);
 
   pay.addEventListener("click", async function () {
-    var list = live[zuCurrentGame];
+    var list = getItems(zuCurrentGame);
     if (!list) {
       alert("Produk ini belum tersedia untuk dibeli.");
       return;
@@ -135,6 +170,9 @@
     var method = String(zuCurrentMethod || "").toLowerCase();
     if (!METHODS[method]) method = "qris";
 
+    var promoEl = document.getElementById("zuPromo");
+    var promo = promoEl ? promoEl.value.trim() : "";
+
     var label = pay.textContent;
     pay.disabled = true;
     pay.textContent = "Memproses...";
@@ -147,7 +185,8 @@
           product_code: product.code,
           target_id: userId,
           target_server: server,
-          payment_method: method, promo_code: (document.getElementById("zuPromo") || { value: "" }).value.trim()
+          payment_method: method,
+          promo_code: promo
         })
       });
       var j = await res.json();
@@ -156,7 +195,12 @@
         alert(j.message || "Gagal membuat pesanan.");
       } else {
         var d = j.data;
-        try { localStorage.setItem("zuplay_last_order", d.order_number); } catch (e) {}         if (d.payment_url) {           window.location.href = d.payment_url;           return;         }         var idInput = document.getElementById("zuTransactionId");
+        try { localStorage.setItem("zuplay_last_order", d.order_number); } catch (e) {}
+        if (d.payment_url) {
+          window.location.href = d.payment_url;
+          return;
+        }
+        var idInput = document.getElementById("zuTransactionId");
         if (idInput) idInput.value = d.order_number;
         alert(
           "Pesanan dibuat.\n" +
@@ -173,7 +217,7 @@
     }
   });
 
-  // Cek Transaksi: baca status dari backend
+  // Cek Transaksi
   var oldForm = document.getElementById("zuTransactionForm");
   var form = oldForm.cloneNode(true);
   oldForm.parentNode.replaceChild(form, oldForm);
@@ -222,5 +266,69 @@
     }
   });
 
-  loadLive(zuCurrentGame); fetch(BACKEND + "/api/site").then(function (r) { return r.json(); }).then(function (j) { var t = j.data && j.data.pengumuman; if (t) { var b = document.createElement("div"); b.style.cssText = "background:#00cc77;color:#03200f;text-align:center;padding:8px 12px;font-size:14px;font-weight:700"; b.textContent = t; document.body.insertBefore(b, document.body.firstChild); } }).catch(function () {}); fetch(BACKEND + "/api/site").then(function (r) { return r.json(); }).then(function (j) { var n = j.data && j.data.whatsapp; if (n) { var a = document.createElement("a"); a.href = "https://wa.me/" + n; a.target = "_blank"; a.textContent = "💬"; a.setAttribute("aria-label", "Chat WhatsApp"); a.style.cssText = "position:fixed;right:16px;bottom:16px;background:#00cc77;color:#03200f;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:26px;padding:0;border-radius:50%;font-weight:800;text-decoration:none;z-index:40;box-shadow:0 8px 20px rgba(0,0,0,.3)"; document.body.appendChild(a); } }).catch(function () {}); fetch(BACKEND + "/api/site").then(function (r) { return r.json(); }).then(function (j) { var jd = j.data && j.data.banner_judul, tk = j.data && j.data.banner_teks; if (!jd && !tk) return; var bn = document.querySelector("img[src*='banner'], .hero img, .banner img") || document.querySelector("img"); var box = document.createElement("div"); box.style.cssText = "position:fixed;left:16px;bottom:24px;max-width:70vw;z-index:30;text-align:left;pointer-events:none;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)"; box.innerHTML = (jd ? "<div style='font-size:20px;font-weight:800'>" + jd.replace(/</g,"&lt;") + "</div>" : "") + (tk ? "<div style='font-size:14px;margin-top:4px'>" + tk.replace(/</g,"&lt;") + "</div>" : ""); document.body.appendChild(box); }).catch(function () {}); fetch(BACKEND + "/api/site").then(function (r) { return r.json(); }).then(function (j) { var ft = j.data && j.data.footer; if (!ft) return; var f = document.createElement("div"); f.style.cssText = "text-align:center;padding:16px;font-size:13px;color:#8fb8a2;border-top:1px solid #1d4a34;margin-top:20px"; f.textContent = ft; document.body.appendChild(f); }).catch(function () {}); var zuPulsaScript = document.createElement("script"); zuPulsaScript.src = "/ui-pulsa.js"; zuPulsaScript.onload = function () {}; document.body.appendChild(zuPulsaScript); var BACKEND_PULSA = "https://zuplay-backend.zuplay-id.workers.dev"; var zuPulsaScript = document.createElement("script"); zuPulsaScript.src = "/ui-pulsa.js"; document.body.appendChild(zuPulsaScript); var zuMicro = document.createElement("style"); zuMicro.textContent = "button,a[class],.tombol,.kecil,.plx-card,.plx-tabs button{transition:transform .15s cubic-bezier(.34,1.56,.64,1),filter .15s ease}button:active,a[class]:active,.tombol:active,.kecil:active,.plx-tabs button:active{transform:scale(.93);filter:brightness(.92)}"; document.head.appendChild(zuMicro);  var zuBannerScript = document.createElement("script"); zuBannerScript.src = "/ui-banner-web.js"; document.body.appendChild(zuBannerScript); var zuPromoBox = document.createElement("div"); zuPromoBox.style.cssText = "margin:10px 0"; zuPromoBox.innerHTML = '<input id="zuPromo" placeholder="Kode voucher (opsional)" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2a5a42;background:#0d2318;color:#e8f5ee;box-sizing:border-box">'; var zuPayBtn = document.getElementById("pay"); if (zuPayBtn && zuPayBtn.parentNode) zuPayBtn.parentNode.insertBefore(zuPromoBox, zuPayBtn); var zuFooter = document.createElement("div"); zuFooter.style.cssText = "text-align:center;padding:20px 16px 32px;font-size:13px;color:#8fb8a2"; zuFooter.innerHTML = '<a href="/kebijakan.html#syarat" style="color:#3ddc97">Syarat &amp; Ketentuan</a> · <a href="/kebijakan.html#privasi" style="color:#3ddc97">Kebijakan Privasi</a> · <a href="/kebijakan.html#refund" style="color:#3ddc97">Pengembalian Dana</a>'; document.body.appendChild(zuFooter);
+  loadLive(zuCurrentGame);
+
+  // Pengumuman, WhatsApp, banner, footer dari backend
+  fetch(BACKEND + "/api/site").then(function (r) { return r.json(); }).then(function (j) {
+    var d = j.data || {};
+
+    if (d.pengumuman) {
+      var b = document.createElement("div");
+      b.style.cssText = "background:#00cc77;color:#03200f;text-align:center;padding:8px 12px;font-size:14px;font-weight:700";
+      b.textContent = d.pengumuman;
+      document.body.insertBefore(b, document.body.firstChild);
+    }
+
+    if (d.whatsapp) {
+      var a = document.createElement("a");
+      a.href = "https://wa.me/" + d.whatsapp;
+      a.target = "_blank";
+      a.textContent = "💬";
+      a.setAttribute("aria-label", "Chat WhatsApp");
+      a.style.cssText = "position:fixed;right:16px;bottom:16px;background:#00cc77;color:#03200f;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:26px;padding:0;border-radius:50%;font-weight:800;text-decoration:none;z-index:40;box-shadow:0 8px 20px rgba(0,0,0,.3)";
+      document.body.appendChild(a);
+    }
+
+    if (d.banner_judul || d.banner_teks) {
+      var box = document.createElement("div");
+      box.style.cssText = "position:fixed;left:16px;bottom:24px;max-width:70vw;z-index:30;text-align:left;pointer-events:none;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)";
+      box.innerHTML =
+        (d.banner_judul ? "<div style='font-size:20px;font-weight:800'>" + String(d.banner_judul).replace(/</g, "&lt;") + "</div>" : "") +
+        (d.banner_teks ? "<div style='font-size:14px;margin-top:4px'>" + String(d.banner_teks).replace(/</g, "&lt;") + "</div>" : "");
+      document.body.appendChild(box);
+    }
+
+    if (d.footer) {
+      var f = document.createElement("div");
+      f.style.cssText = "text-align:center;padding:16px;font-size:13px;color:#8fb8a2;border-top:1px solid #1d4a34;margin-top:20px";
+      f.textContent = d.footer;
+      document.body.appendChild(f);
+    }
+  }).catch(function () {});
+
+  // Script tambahan
+  var zuPulsaScript = document.createElement("script");
+  zuPulsaScript.src = "/ui-pulsa.js";
+  document.body.appendChild(zuPulsaScript);
+
+  var zuBannerScript = document.createElement("script");
+  zuBannerScript.src = "/ui-banner-web.js";
+  document.body.appendChild(zuBannerScript);
+
+  var zuMicro = document.createElement("style");
+  zuMicro.textContent = "button,a[class],.tombol,.kecil,.plx-card,.plx-tabs button{transition:transform .15s cubic-bezier(.34,1.56,.64,1),filter .15s ease}button:active,a[class]:active,.tombol:active,.kecil:active,.plx-tabs button:active{transform:scale(.93);filter:brightness(.92)}";
+  document.head.appendChild(zuMicro);
+
+  // Kolom kode voucher
+  var zuPromoBox = document.createElement("div");
+  zuPromoBox.style.cssText = "margin:10px 0";
+  zuPromoBox.innerHTML = '<input id="zuPromo" placeholder="Kode voucher (opsional)" style="width:100%;padding:10px;border-radius:8px;border:1px solid #2a5a42;background:#0d2318;color:#e8f5ee;box-sizing:border-box">';
+  var zuPayBtn = document.getElementById("pay");
+  if (zuPayBtn && zuPayBtn.parentNode) zuPayBtn.parentNode.insertBefore(zuPromoBox, zuPayBtn);
+
+  // Link footer
+  var zuFooter = document.createElement("div");
+  zuFooter.style.cssText = "text-align:center;padding:20px 16px 32px;font-size:13px;color:#8fb8a2";
+  zuFooter.innerHTML = '<a href="/kebijakan.html#syarat" style="color:#3ddc97">Syarat &amp; Ketentuan</a> · <a href="/kebijakan.html#privasi" style="color:#3ddc97">Kebijakan Privasi</a> · <a href="/kebijakan.html#refund" style="color:#3ddc97">Pengembalian Dana</a>';
+  document.body.appendChild(zuFooter);
 })();

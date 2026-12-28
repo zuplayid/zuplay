@@ -8,12 +8,13 @@
   var bannerMap = null;
   var dataLoading = false;
   var hiddenEls = [];
+  var GRAD = "linear-gradient(135deg,#0b3b26 0%,#00a862 60%,#03200f 100%)";
 
   var css = document.createElement("style");
   css.textContent =
     "#zu-hero{margin:0 0 16px;border-radius:18px;overflow:hidden;background:#071a12;border:1px solid #1d4a34;color:#e8f5ee}" +
-    "#zu-hero .zh-banner{position:relative;height:150px;background:linear-gradient(135deg,#0b3b26 0%,#00a862 60%,#03200f 100%);background-size:cover;background-position:center}" +
-    "#zu-hero .zh-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 35%,#071a12 100%)}" +
+    "#zu-hero .zh-banner{position:relative;height:150px;background-color:#0b3b26;background-size:cover;background-position:center}" +
+    "#zu-hero .zh-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 45%,#071a12 100%)}" +
     "#zu-hero .zh-brand{position:absolute;left:16px;top:14px;z-index:1;font-size:20px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}" +
     "#zu-hero .zh-brand b{color:#00f0a0}" +
     "#zu-hero .zh-body{position:relative;display:flex;align-items:center;gap:12px;padding:0 16px 14px;margin-top:-46px}" +
@@ -71,6 +72,16 @@
         });
       })
       .catch(function () { bannerMap = {}; });
+  }
+
+  function muatBannerSite() {
+    fetch(BE + "/api/site")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var dariAdmin = j.data && j.data.hero_banner;
+        if (dariAdmin) heroUrl = dariAdmin;
+      })
+      .catch(function () {});
   }
 
   function cariKembali() {
@@ -144,7 +155,8 @@
     var k = norm(nama);
     var icon = iconMap ? iconMap[k] : "";
     var banner = bannerMap ? bannerMap[k] : "";
-    var key = nama + "|" + (icon ? "i" : "h") + "|" + (banner ? "b" : "d");
+    var bg = banner || heroUrl;
+    var key = nama + "|" + (icon || "") + "|" + (bg || "");
 
     if (hero.__key === key) return;
     hero.__key = key;
@@ -162,19 +174,12 @@
       box.textContent = nama.charAt(0).toUpperCase();
     }
 
-    var bg = banner || heroUrl;
-    hero.querySelector(".zh-banner").style.backgroundImage =
-      "linear-gradient(135deg,#0b3b26 0%,#00a862 60%,#03200f 100%), url('" + bg + "')";
-  }
-
-  function muatBannerSite() {
-    fetch(BE + "/api/site")
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        var dariAdmin = j.data && j.data.hero_banner;
-        if (dariAdmin) heroUrl = dariAdmin;
-      })
-      .catch(function () {});
+    var bannerEl = hero.querySelector(".zh-banner");
+    if (bg) {
+      bannerEl.style.backgroundImage = "url('" + bg + "')";
+    } else {
+      bannerEl.style.backgroundImage = GRAD;
+    }
   }
 
   var hero = null;

@@ -3,7 +3,7 @@
   window.__zuHero = true;
 
   var BE = "https://zuplay-backend.zuplay-id.workers.dev";
-  var heroUrl = "/hero-banner.png";
+  var heroUrl = "";
   var iconMap = null;
   var bannerMap = null;
   var dataLoading = false;

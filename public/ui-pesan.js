@@ -4,15 +4,16 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "#zu-pesan-box{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#000;padding:10px 14px 14px;box-sizing:border-box;border-top:1px solid #1d4a34;display:none}" +
-    "#zu-pesan-box .zp-inner{border:1px dashed #2a5a42;border-radius:16px;padding:12px 14px;background:#0a1d14;color:#e8f5ee}" +
-    "#zu-pesan-box .zp-row{display:flex;align-items:center;gap:12px}" +
-    "#zu-pesan-box .zp-ico{width:44px;height:44px;border-radius:12px;background:#0d2318;display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto}" +
-    "#zu-pesan-box .zp-game{font-size:15px;font-weight:800}" +
-    "#zu-pesan-box .zp-item{font-size:13px;color:#9bb8a8;margin-top:2px}" +
-    "#zu-pesan-box .zp-harga{margin-left:auto;font-size:15px;font-weight:800;color:#00f0a0;white-space:nowrap}" +
-    "#zu-pesan-box .zp-btn{margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#facc15;color:#000;font-size:16px;font-weight:800;cursor:pointer}" +
+    "#zu-pesan-box{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#000;padding:8px 12px 10px;box-sizing:border-box;border-top:1px solid #1d4a34;display:none}" +
+    "#zu-pesan-box .zp-inner{position:relative;border:1px dashed #2a5a42;border-radius:14px;padding:10px 12px;background:#0a1d14;color:#e8f5ee}" +
+    "#zu-pesan-box .zp-row{display:flex;align-items:center;gap:10px;padding-right:58px}" +
+    "#zu-pesan-box .zp-ico{width:34px;height:34px;border-radius:10px;background:#0d2318;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 auto}" +
+    "#zu-pesan-box .zp-game{font-size:13px;font-weight:800;line-height:1.2}" +
+    "#zu-pesan-box .zp-item{font-size:11px;color:#9bb8a8;margin-top:2px;line-height:1.3}" +
+    "#zu-pesan-box .zp-harga{margin-left:auto;font-size:13px;font-weight:800;color:#00f0a0;white-space:nowrap}" +
+    "#zu-pesan-box .zp-btn{margin-top:8px;width:100%;padding:10px;border:0;border-radius:10px;background:#facc15;color:#000;font-size:14px;font-weight:800;cursor:pointer}" +
     "#zu-pesan-box .zp-btn:active{transform:scale(.97)}" +
+    "#zu-pesan-box .zp-chat{position:absolute;top:-24px;right:12px;width:50px;height:50px;border-radius:50%;background:#fff;border:3px solid #facc15;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.4)}" +
     "#zu-pesan-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px;box-sizing:border-box}" +
     "#zu-pesan-modal .zm-card{width:100%;max-width:420px;background:#2e2b3d;border-radius:18px;padding:24px 18px;color:#fff;box-sizing:border-box}" +
     "#zu-pesan-modal h3{margin:0 0 6px;text-align:center;font-size:22px}" +
@@ -22,8 +23,7 @@
     "#zu-pesan-modal .zm-row:last-child{border-bottom:0}" +
     "#zu-pesan-modal .zm-row span:last-child{text-align:right;font-weight:700}" +
     "#zu-pesan-modal .zm-ok{width:100%;padding:14px;border:0;border-radius:12px;background:#facc15;color:#000;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px}" +
-    "#zu-pesan-modal .zm-no{width:100%;padding:14px;border:0;border-radius:12px;background:#000;color:#fff;font-size:16px;font-weight:800;cursor:pointer}" +
-    "a[aria-label='Chat WhatsApp']{bottom:150px !important;right:14px !important;width:64px !important;height:64px !important;border-radius:50% !important;background:#fff !important;border:3px solid #facc15 !important;color:#000 !important;font-size:30px !important;box-shadow:0 8px 20px rgba(0,0,0,.4) !important}";
+    "#zu-pesan-modal .zm-no{width:100%;padding:14px;border:0;border-radius:12px;background:#000;color:#fff;font-size:16px;font-weight:800;cursor:pointer}";
   document.head.appendChild(css);
 
   function rp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
@@ -77,8 +77,18 @@
     return String(typeof zuCurrentMethod !== "undefined" ? zuCurrentMethod : "qris").toUpperCase();
   }
 
+  function halamanGameAktif() {
+    var u = document.getElementById("purchaseUserId");
+    return !!(u && u.offsetParent !== null);
+  }
+
+  function waAsli() {
+    return document.querySelector("a[aria-label='Chat WhatsApp']:not(.zp-chat)");
+  }
+
   var modal = null;
   var box = null;
+  var chat = null;
 
   function buatModal() {
     modal = document.createElement("div");
@@ -135,6 +145,13 @@
       '</div>';
     document.body.appendChild(box);
 
+    chat = document.createElement("a");
+    chat.className = "zp-chat";
+    chat.target = "_blank";
+    chat.setAttribute("aria-label", "Chat WhatsApp");
+    chat.textContent = "🎧";
+    box.querySelector(".zp-inner").appendChild(chat);
+
     box.querySelector(".zp-btn").addEventListener("click", function () {
       if (!idUser()) { alert("Isi ID / User terlebih dahulu."); return; }
       if (!itemTerpilih()) { alert("Pilih nominal terlebih dahulu."); return; }
@@ -161,20 +178,27 @@
 
   function tick() {
     try {
+      var wa = waAsli();
       var card = ringkasan();
 
-      if (!card) {
+      if (!halamanGameAktif()) {
         if (box) box.style.display = "none";
         document.body.style.paddingBottom = "";
+        if (wa) wa.style.display = "";
+        if (card) card.style.display = "";
         return;
       }
 
-      card.style.display = "none";
+      if (card) card.style.display = "none";
       if (!modal) buatModal();
       if (!box) buatBox();
 
       box.style.display = "block";
-      document.body.style.paddingBottom = "170px";
+      document.body.style.paddingBottom = "130px";
+      if (wa) {
+        wa.style.display = "none";
+        chat.href = wa.href;
+      }
       updateBox();
     } catch (e) {}
   }

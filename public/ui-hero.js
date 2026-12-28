@@ -3,7 +3,9 @@
   window.__zuHero = true;
 
   var BE = "https://zuplay-backend.zuplay-id.workers.dev";
-  var heroUrl = "";
+  var heroUrl = "/hero-banner.png";
+  var iconMap = null;
+  var iconLoading = false;
   var hiddenEls = [];
 
   var css = document.createElement("style");
@@ -14,7 +16,8 @@
     "#zu-hero .zh-brand{position:absolute;left:16px;top:14px;z-index:1;font-size:20px;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}" +
     "#zu-hero .zh-brand b{color:#00f0a0}" +
     "#zu-hero .zh-body{position:relative;display:flex;align-items:center;gap:12px;padding:0 16px 14px;margin-top:-46px}" +
-    "#zu-hero .zh-icon{width:84px;height:84px;border-radius:16px;border:3px solid #1d4a34;background:#0d2318;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#00f0a0;box-shadow:0 6px 16px rgba(0,0,0,.45)}" +
+    "#zu-hero .zh-icon{width:84px;height:84px;border-radius:16px;border:3px solid #1d4a34;background:#0d2318;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#00f0a0;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.45)}" +
+    "#zu-hero .zh-icon img{width:100%;height:100%;object-fit:cover;display:block}" +
     "#zu-hero .zh-info{flex:1;min-width:0}" +
     "#zu-hero .zh-name{font-size:20px;font-weight:800;line-height:1.15;word-break:break-word}" +
     "#zu-hero .zh-pub{font-size:13px;color:#9bb8a8;margin-top:4px}" +
@@ -28,6 +31,10 @@
   var ICON_CHAT = '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
   var ICON_SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>';
 
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
   function namaGame() {
     var els = Array.from(document.querySelectorAll("div,span,h1,h2,h3,p")).filter(function (el) {
       var t = el.textContent.trim();
@@ -38,6 +45,20 @@
       if (n && n.length < 40) return n;
     }
     return "";
+  }
+
+  function muatIkon() {
+    if (iconLoading) return;
+    iconLoading = true;
+    fetch(BE + "/api/catalog/games")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        iconMap = {};
+        (j.data || []).forEach(function (g) {
+          if (g.icon_url) iconMap[norm(g.name)] = g.icon_url;
+        });
+      })
+      .catch(function () { iconMap = {}; });
   }
 
   function cariKembali() {
@@ -108,17 +129,36 @@
 
   function isiHero(hero) {
     var nama = namaGame() || "Game";
+    var icon = iconMap ? iconMap[norm(nama)] : "";
+    var key = nama + "|" + (icon ? "img" : "huruf");
+
+    if (hero.__key === key) return;
+    hero.__key = key;
+
     hero.querySelector(".zh-name").textContent = nama;
-    hero.querySelector(".zh-icon").textContent = nama.charAt(0).toUpperCase();
+
+    var box = hero.querySelector(".zh-icon");
+    box.innerHTML = "";
+    if (icon) {
+      var img = document.createElement("img");
+      img.src = icon;
+      img.alt = nama;
+      box.appendChild(img);
+    } else {
+      box.textContent = nama.charAt(0).toUpperCase();
+    }
+
     var banner = hero.querySelector(".zh-banner");
-    if (heroUrl) banner.style.backgroundImage = "url('" + heroUrl + "')";
+    banner.style.backgroundImage =
+      "linear-gradient(135deg,#0b3b26 0%,#00a862 60%,#03200f 100%), url('" + heroUrl + "')";
   }
 
   function muatBanner() {
     fetch(BE + "/api/site")
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        heroUrl = (j.data && j.data.hero_banner) || "";
+        var dariAdmin = j.data && j.data.hero_banner;
+        if (dariAdmin) heroUrl = dariAdmin;
       })
       .catch(function () {});
   }
@@ -127,6 +167,8 @@
 
   function tick() {
     try {
+      if (iconMap === null) muatIkon();
+
       var kembali = cariKembali();
       var h = kembali ? cariHeader(kembali) : null;
 

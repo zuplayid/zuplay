@@ -4,13 +4,14 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "#zu-pesan-box{margin:14px 0;padding:14px 16px;border:1px dashed #2a5a42;border-radius:16px;background:#0a1d14;color:#e8f5ee}" +
+    "#zu-pesan-box{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#000;padding:10px 14px 14px;box-sizing:border-box;border-top:1px solid #1d4a34;display:none}" +
+    "#zu-pesan-box .zp-inner{border:1px dashed #2a5a42;border-radius:16px;padding:12px 14px;background:#0a1d14;color:#e8f5ee}" +
     "#zu-pesan-box .zp-row{display:flex;align-items:center;gap:12px}" +
     "#zu-pesan-box .zp-ico{width:44px;height:44px;border-radius:12px;background:#0d2318;display:flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 auto}" +
     "#zu-pesan-box .zp-game{font-size:15px;font-weight:800}" +
     "#zu-pesan-box .zp-item{font-size:13px;color:#9bb8a8;margin-top:2px}" +
-    "#zu-pesan-box .zp-harga{margin-left:auto;font-size:14px;font-weight:800;color:#00f0a0;white-space:nowrap}" +
-    "#zu-pesan-box .zp-btn{margin-top:14px;width:100%;padding:14px;border:0;border-radius:12px;background:#facc15;color:#000;font-size:16px;font-weight:800;cursor:pointer}" +
+    "#zu-pesan-box .zp-harga{margin-left:auto;font-size:15px;font-weight:800;color:#00f0a0;white-space:nowrap}" +
+    "#zu-pesan-box .zp-btn{margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#facc15;color:#000;font-size:16px;font-weight:800;cursor:pointer}" +
     "#zu-pesan-box .zp-btn:active{transform:scale(.97)}" +
     "#zu-pesan-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px;box-sizing:border-box}" +
     "#zu-pesan-modal .zm-card{width:100%;max-width:420px;background:#2e2b3d;border-radius:18px;padding:24px 18px;color:#fff;box-sizing:border-box}" +
@@ -21,7 +22,8 @@
     "#zu-pesan-modal .zm-row:last-child{border-bottom:0}" +
     "#zu-pesan-modal .zm-row span:last-child{text-align:right;font-weight:700}" +
     "#zu-pesan-modal .zm-ok{width:100%;padding:14px;border:0;border-radius:12px;background:#facc15;color:#000;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px}" +
-    "#zu-pesan-modal .zm-no{width:100%;padding:14px;border:0;border-radius:12px;background:#000;color:#fff;font-size:16px;font-weight:800;cursor:pointer}";
+    "#zu-pesan-modal .zm-no{width:100%;padding:14px;border:0;border-radius:12px;background:#000;color:#fff;font-size:16px;font-weight:800;cursor:pointer}" +
+    "a[aria-label='Chat WhatsApp']{bottom:150px !important;right:14px !important;width:64px !important;height:64px !important;border-radius:50% !important;background:#fff !important;border:3px solid #facc15 !important;color:#000 !important;font-size:30px !important;box-shadow:0 8px 20px rgba(0,0,0,.4) !important}";
   document.head.appendChild(css);
 
   function rp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
@@ -123,12 +125,15 @@
     box = document.createElement("div");
     box.id = "zu-pesan-box";
     box.innerHTML =
-      '<div class="zp-row">' +
-        '<div class="zp-ico">💎</div>' +
-        '<div><div class="zp-game"></div><div class="zp-item"></div></div>' +
-        '<div class="zp-harga"></div>' +
-      '</div>' +
-      '<button class="zp-btn" type="button">Pesan Sekarang!</button>';
+      '<div class="zp-inner">' +
+        '<div class="zp-row">' +
+          '<div class="zp-ico">💎</div>' +
+          '<div><div class="zp-game"></div><div class="zp-item"></div></div>' +
+          '<div class="zp-harga"></div>' +
+        '</div>' +
+        '<button class="zp-btn" type="button">Pesan Sekarang!</button>' +
+      '</div>';
+    document.body.appendChild(box);
 
     box.querySelector(".zp-btn").addEventListener("click", function () {
       if (!idUser()) { alert("Isi ID / User terlebih dahulu."); return; }
@@ -157,21 +162,19 @@
   function tick() {
     try {
       var card = ringkasan();
-      if (!card || !card.parentElement) return;
+
+      if (!card) {
+        if (box) box.style.display = "none";
+        document.body.style.paddingBottom = "";
+        return;
+      }
 
       card.style.display = "none";
       if (!modal) buatModal();
       if (!box) buatBox();
 
-      var parent = card.parentElement;
-      if (box.parentElement !== parent || box.nextElementSibling !== card) {
-        parent.insertBefore(box, card);
-      }
-
-      var promo = document.getElementById("zuPromo");
-      var pb = promo && promo.parentElement;
-      if (pb && card.contains(pb)) parent.insertBefore(pb, box);
-
+      box.style.display = "block";
+      document.body.style.paddingBottom = "170px";
       updateBox();
     } catch (e) {}
   }

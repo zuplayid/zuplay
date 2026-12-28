@@ -5,7 +5,8 @@
   var BE = "https://zuplay-backend.zuplay-id.workers.dev";
   var heroUrl = "/hero-banner.png";
   var iconMap = null;
-  var iconLoading = false;
+  var bannerMap = null;
+  var dataLoading = false;
   var hiddenEls = [];
 
   var css = document.createElement("style");
@@ -47,9 +48,10 @@
     return "";
   }
 
-  function muatIkon() {
-    if (iconLoading) return;
-    iconLoading = true;
+  function muatData() {
+    if (dataLoading) return;
+    dataLoading = true;
+
     fetch(BE + "/api/catalog/games")
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -59,6 +61,16 @@
         });
       })
       .catch(function () { iconMap = {}; });
+
+    fetch(BE + "/api/game-banner")
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        bannerMap = {};
+        (j.data || []).forEach(function (g) {
+          if (g.banner_url) bannerMap[norm(g.name)] = g.banner_url;
+        });
+      })
+      .catch(function () { bannerMap = {}; });
   }
 
   function cariKembali() {
@@ -129,8 +141,10 @@
 
   function isiHero(hero) {
     var nama = namaGame() || "Game";
-    var icon = iconMap ? iconMap[norm(nama)] : "";
-    var key = nama + "|" + (icon ? "img" : "huruf");
+    var k = norm(nama);
+    var icon = iconMap ? iconMap[k] : "";
+    var banner = bannerMap ? bannerMap[k] : "";
+    var key = nama + "|" + (icon ? "i" : "h") + "|" + (banner ? "b" : "d");
 
     if (hero.__key === key) return;
     hero.__key = key;
@@ -148,12 +162,12 @@
       box.textContent = nama.charAt(0).toUpperCase();
     }
 
-    var banner = hero.querySelector(".zh-banner");
-    banner.style.backgroundImage =
-      "linear-gradient(135deg,#0b3b26 0%,#00a862 60%,#03200f 100%), url('" + heroUrl + "')";
+    var bg = banner || heroUrl;
+    hero.querySelector(".zh-banner").style.backgroundImage =
+      "linear-gradient(135deg,#0b3b26 0%,#00a862 60%,#03200f 100%), url('" + bg + "')";
   }
 
-  function muatBanner() {
+  function muatBannerSite() {
     fetch(BE + "/api/site")
       .then(function (r) { return r.json(); })
       .then(function (j) {
@@ -167,7 +181,7 @@
 
   function tick() {
     try {
-      if (iconMap === null) muatIkon();
+      if (iconMap === null || bannerMap === null) muatData();
 
       var kembali = cariKembali();
       var h = kembali ? cariHeader(kembali) : null;
@@ -183,7 +197,7 @@
 
       if (!hero) {
         hero = buatHero();
-        muatBanner();
+        muatBannerSite();
       }
       hero.__asli = kembali;
 

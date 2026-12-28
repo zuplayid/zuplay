@@ -5,14 +5,17 @@
   var css = document.createElement("style");
   css.textContent =
     "#zu-pesan-box{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#000;padding:8px 12px 12px;box-sizing:border-box;display:none}" +
-    "#zu-pesan-box .zp-inner{position:relative;border:1px dashed #3a4a42;border-radius:14px;padding:12px 14px;background:transparent;color:#e8f5ee}" +
-    "#zu-pesan-box .zp-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}" +
+    "#zu-pesan-box .zp-inner{border:1px dashed #3a4a42;border-radius:14px;padding:12px 14px;background:transparent;color:#e8f5ee}" +
+    "#zu-pesan-box .zp-top{display:flex;align-items:center;gap:10px}" +
+    "#zu-pesan-box .zp-ico{width:40px;height:40px;border-radius:10px;background:#0d2318;display:flex;align-items:center;justify-content:center;flex:0 0 auto}" +
+    "#zu-pesan-box .zp-txt{flex:1;min-width:0}" +
     "#zu-pesan-box .zp-game{font-size:15px;font-weight:700;line-height:1.2}" +
-    "#zu-pesan-box .zp-harga{font-size:14px;font-weight:800;color:#00f0a0;white-space:nowrap}" +
-    "#zu-pesan-box .zp-item{font-size:12px;color:#9bb8a8;margin-top:2px;line-height:1.3}" +
-    "#zu-pesan-box .zp-btn{margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#facc15;color:#000;font-size:15px;font-weight:800;cursor:pointer}" +
+    "#zu-pesan-box .zp-item{font-size:12px;color:#9bb8a8;margin-top:2px;line-height:1.3;word-break:break-word}" +
+    "#zu-pesan-box .zp-harga{font-size:14px;font-weight:800;color:#00f0a0;white-space:nowrap;align-self:flex-start}" +
+    "#zu-pesan-box .zp-bot{display:flex;align-items:center;gap:8px;margin-top:10px}" +
+    "#zu-pesan-box .zp-btn{flex:1;padding:12px;border:0;border-radius:10px;background:#facc15;color:#000;font-size:15px;font-weight:800;cursor:pointer}" +
     "#zu-pesan-box .zp-btn:active{transform:scale(.97)}" +
-    "#zu-pesan-box .zp-chat{position:absolute;top:-34px;right:10px;width:62px;height:62px;border-radius:50%;background:#fff;border:3px solid #facc15;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.4)}" +
+    "#zu-pesan-box .zp-chat{width:56px;height:56px;flex:0 0 auto;border-radius:50%;background:#fff;border:3px solid #facc15;display:flex;align-items:center;justify-content:center;font-size:26px;text-decoration:none;box-shadow:0 6px 16px rgba(0,0,0,.4)}" +
     "#zu-pesan-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px;box-sizing:border-box}" +
     "#zu-pesan-modal .zm-card{width:100%;max-width:420px;background:#2e2b3d;border-radius:18px;padding:24px 18px;color:#fff;box-sizing:border-box}" +
     "#zu-pesan-modal h3{margin:0 0 6px;text-align:center;font-size:22px}" +
@@ -24,6 +27,10 @@
     "#zu-pesan-modal .zm-ok{width:100%;padding:14px;border:0;border-radius:12px;background:#facc15;color:#000;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:10px}" +
     "#zu-pesan-modal .zm-no{width:100%;padding:14px;border:0;border-radius:12px;background:#000;color:#fff;font-size:16px;font-weight:800;cursor:pointer}";
   document.head.appendChild(css);
+
+  var DIAMOND_SVG =
+    '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">' +
+    '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 9v12"/></svg>';
 
   function rp(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
 
@@ -135,9 +142,14 @@
     box.id = "zu-pesan-box";
     box.innerHTML =
       '<div class="zp-inner">' +
-        '<div class="zp-top"><div class="zp-game"></div><div class="zp-harga"></div></div>' +
-        '<div class="zp-item"></div>' +
-        '<button class="zp-btn" type="button">Pesan Sekarang!</button>' +
+        '<div class="zp-top">' +
+          '<div class="zp-ico">' + DIAMOND_SVG + '</div>' +
+          '<div class="zp-txt"><div class="zp-game"></div><div class="zp-item"></div></div>' +
+          '<div class="zp-harga"></div>' +
+        '</div>' +
+        '<div class="zp-bot">' +
+          '<button class="zp-btn" type="button">Pesan Sekarang!</button>' +
+        '</div>' +
       '</div>';
     document.body.appendChild(box);
 
@@ -146,7 +158,7 @@
     chat.target = "_blank";
     chat.setAttribute("aria-label", "Chat WhatsApp");
     chat.textContent = "🎧";
-    box.querySelector(".zp-inner").appendChild(chat);
+    box.querySelector(".zp-bot").appendChild(chat);
 
     box.querySelector(".zp-btn").addEventListener("click", function () {
       if (!idUser()) { alert("Isi ID / User terlebih dahulu."); return; }
@@ -191,7 +203,7 @@
       if (!box) buatBox();
 
       box.style.display = "block";
-      document.body.style.paddingBottom = "120px";
+      document.body.style.paddingBottom = "130px";
       if (wa) {
         wa.style.display = "none";
         chat.href = wa.href;

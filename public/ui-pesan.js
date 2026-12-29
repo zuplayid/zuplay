@@ -24,7 +24,7 @@
     "#zu-pesan-box .zp-bot{display:flex;align-items:center;gap:10px;margin-top:10px}" +
     "#zu-pesan-box .zp-btn{flex:1;height:44px;border:0;border-radius:10px;background:#00cc77;color:#03200f;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}" +
     "#zu-pesan-box .zp-btn:active{transform:scale(.97)}" +
-    "#zu-pesan-box .zp-chat{width:52px;height:52px;flex:0 0 auto;border-radius:50%;background:#fff;border:3px solid #00cc77;overflow:hidden;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}" +
+    "#zu-pesan-box .zp-chat{width:48px;height:48px;flex:0 0 auto;border-radius:50%;background:#fff;border:3px solid #00cc77;overflow:hidden;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}" +
     "#zu-pesan-box .zp-chat img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}" +
     "#zu-pesan-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px;box-sizing:border-box}" +
     "#zu-pesan-modal .zm-card{width:100%;max-width:420px;background:#2e2b3d;border-radius:18px;padding:24px 18px;color:#fff;box-sizing:border-box}" +
@@ -106,6 +106,35 @@
 
   function waAsli() {
     return document.querySelector("a[aria-label='Chat WhatsApp']:not(.zp-chat)");
+  }
+
+  function cekLengkap() {
+    var hasil = [];
+
+    if (!idUser()) {
+      hasil.push({ nama: "Masukkan Data Akun (ID / User)", el: document.getElementById("purchaseUserId"), cari: "Masukkan ID / User" });
+    }
+    if (!itemTerpilih()) {
+      hasil.push({ nama: "Pilih Nominal", el: null, cari: "Pilih Produk" });
+    }
+    if (window.zuLangkahAktif && !document.querySelector(".zl-qris")) {
+      hasil.push({ nama: "Metode Pembayaran", el: null, cari: "Metode Pembayaran" });
+    }
+    var kontak = document.getElementById("zuKontak");
+    if (window.zuLangkahAktif && kontak && kontak.value.replace(/\D/g, "").length < 8) {
+      hasil.push({ nama: "Detail Kontak (No. WhatsApp)", el: kontak, cari: "Detail Kontak" });
+    }
+    return hasil;
+  }
+
+  function tujuiBagian(m) {
+    if (m.el) {
+      m.el.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(function () { try { m.el.focus(); } catch (e) {} }, 400);
+      return;
+    }
+    var h = cariTeks(m.cari);
+    if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   var modal = null;
@@ -192,8 +221,13 @@
     });
 
     box.querySelector(".zp-btn").addEventListener("click", function () {
-      if (!idUser()) { alert("Isi ID / User terlebih dahulu."); return; }
-      if (!itemTerpilih()) { alert("Pilih nominal terlebih dahulu."); return; }
+      var kurang = cekLengkap();
+      if (kurang.length) {
+        var daftar = kurang.map(function (m, i) { return (i + 1) + ". " + m.nama; }).join("\n");
+        alert("Pesanan belum bisa diproses. Lengkapi dulu bagian berikut:\n\n" + daftar);
+        tujuiBagian(kurang[0]);
+        return;
+      }
       isiModal();
       modal.style.display = "flex";
     });

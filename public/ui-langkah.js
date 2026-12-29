@@ -7,25 +7,25 @@
   var css = document.createElement("style");
   css.textContent =
     ".zl-font,.zl-font *{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif !important}" +
-    ".zl-row{display:flex;gap:10px;align-items:stretch}" +
-    ".zl-box{flex:1;display:flex;align-items:center;height:56px;padding:0 16px;background:#0d2318;border:1px solid #1d4a34;border-radius:14px;font-size:18px;font-weight:700;color:#e8f5ee}" +
-    ".zl-btn{width:56px;height:56px;flex:0 0 auto;border:0;border-radius:14px;font-size:26px;font-weight:800;cursor:pointer;transition:transform .15s}" +
+    ".zl-font button:not(.zl-btn){height:38px !important;font-size:13px !important;padding:0 12px !important;border-radius:10px !important}" +
+    ".zl-row{display:flex;gap:8px;align-items:stretch}" +
+    ".zl-box{flex:1;display:flex;align-items:center;height:40px;padding:0 12px;background:#0d2318;border:1px solid #1d4a34;border-radius:10px;font-size:15px;font-weight:700;color:#e8f5ee}" +
+    ".zl-btn{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:10px;font-size:20px;font-weight:800;cursor:pointer;transition:transform .15s;padding:0;line-height:1}" +
     ".zl-btn:active{transform:scale(.92)}" +
     ".zl-plus{background:linear-gradient(135deg,#00cc77,#00f0a0);color:#03200f}" +
     ".zl-min{background:#16382a;color:#00f0a0}" +
     ".zl-btn:disabled{background:#122a20;color:#3d5a4c;cursor:not-allowed;transform:none}" +
-    ".zl-qris{display:flex;align-items:center;gap:12px;padding:14px;background:#0d2318;border:2px solid #00cc77;border-radius:16px;box-shadow:0 0 16px rgba(0,204,119,.2)}" +
-    ".zl-qlogo{width:56px;height:56px;flex:0 0 auto;border-radius:12px;background:#fff;color:#0b3b26;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}" +
-    ".zl-qtxt{flex:1;min-width:0}" +
-    ".zl-qtxt b{display:block;font-size:15px;color:#e8f5ee}" +
-    ".zl-qtxt span{display:block;font-size:12px;color:#9bb8a8;margin-top:3px}" +
-    ".zl-min-box{font-size:12px;font-weight:700;color:#00f0a0;border:1px dashed #1d4a34;border-radius:10px;padding:6px 10px;white-space:nowrap}" +
+    ".zl-qris{padding:12px;background:#0d2318;border:1px solid #1d4a34;border-radius:12px}" +
+    ".zl-qhead{font-size:13px;font-weight:700;color:#e8f5ee;margin-bottom:8px}" +
+    ".zl-qlogo{font-size:18px;font-weight:800;color:#00f0a0;letter-spacing:1px}" +
+    ".zl-qsub{font-size:11px;color:#9bb8a8;margin-top:2px}" +
+    ".zl-qmin{margin-top:10px;border:1px dashed #2a5a42;border-radius:8px;padding:7px;text-align:center;font-size:12px;color:#00f0a0;font-weight:700}" +
     ".zl-isi{padding:4px 0 0}" +
-    ".zl-lbl{display:block;font-size:14px;color:#e8f5ee;margin-bottom:8px;font-weight:600}" +
-    ".zl-wa{display:flex;border:1px solid #1d4a34;border-radius:14px;overflow:hidden;background:#081a12}" +
-    ".zl-wa span{padding:12px 14px;background:#0d2318;color:#00f0a0;font-weight:800;font-size:15px;border-right:1px solid #1d4a34}" +
-    ".zl-wa input{flex:1;min-width:0;padding:12px;border:0;outline:none;background:transparent;color:#e8f5ee;font-size:15px}" +
-    ".zl-note{font-size:12px;color:#9bb8a8;margin-top:10px;line-height:1.4}";
+    ".zl-lbl{display:block;font-size:13px;color:#e8f5ee;margin-bottom:6px;font-weight:600}" +
+    ".zl-wa{display:flex;border:1px solid #1d4a34;border-radius:10px;overflow:hidden;background:#081a12}" +
+    ".zl-wa span{padding:8px 10px;background:#0d2318;color:#00f0a0;font-weight:800;font-size:13px;border-right:1px solid #1d4a34}" +
+    ".zl-wa input{flex:1;min-width:0;padding:8px 10px;border:0;outline:none;background:transparent;color:#e8f5ee;font-size:13px}" +
+    ".zl-note{font-size:11px;color:#9bb8a8;margin-top:8px;line-height:1.4}";
   document.head.appendChild(css);
 
   function pasangFont() {
@@ -129,9 +129,10 @@
     var d = document.createElement("div");
     d.className = "zl-qris";
     d.innerHTML =
+      '<div class="zl-qhead">QRIS (All Payment Method 2)</div>' +
       '<div class="zl-qlogo">QRIS</div>' +
-      '<div class="zl-qtxt"><b>QRIS (All Payment Method)</b><span>Satu QR Code untuk semua pembayaran</span></div>' +
-      '<div class="zl-min-box">Min. Rp 1.000</div>';
+      '<div class="zl-qsub">Satu QR Code untuk semua Payment</div>' +
+      '<div class="zl-qmin">Min. 100,00</div>';
     return d;
   }
 

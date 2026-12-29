@@ -185,10 +185,9 @@
     if (d.qr_image) {
       var img = document.createElement("img");
       img.alt = "QRIS";
-      img.referrerPolicy = "no-referrer";
       img.style.cssText = "width:100%;height:100%;display:block";
       img.addEventListener("error", tampilGagal);
-      img.src = d.qr_image;
+      img.src = BACKEND + "/api/orders/qr?order_number=" + encodeURIComponent(d.order_number);
       imgEl.innerHTML = "";
       imgEl.appendChild(img);
     } else {

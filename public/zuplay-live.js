@@ -149,6 +149,66 @@
     if (old) old.remove();
   }
 
+  // Animasi perayaan: diamond, kertas, dan bintang meletup dari belakang kotak
+  function pestaAnimasi() {
+    var wrap = document.createElement("div");
+    wrap.style.cssText =
+      "position:fixed;left:50%;top:50%;width:0;height:0;z-index:99997;pointer-events:none";
+    document.body.appendChild(wrap);
+
+    var DIAMOND =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"><path d="M6 4h12l4 5-10 11L2 9z"/></svg>';
+    var STAR =
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
+    var COLORS = ["#00cc77", "#facc15", "#38bdf8", "#f472b6", "#ffffff", "#a78bfa"];
+
+    var total = 48;
+    for (var i = 0; i < total; i++) {
+      var kind = i % 3;
+      var el = document.createElement("div");
+      el.style.cssText = "position:absolute;left:-7px;top:-7px;line-height:0";
+
+      if (kind === 0) {
+        el.innerHTML = DIAMOND;
+      } else if (kind === 1) {
+        el.style.width = "8px";
+        el.style.height = "12px";
+        el.style.left = "-4px";
+        el.style.top = "-6px";
+        el.style.borderRadius = "2px";
+        el.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+      } else {
+        el.innerHTML = STAR;
+      }
+
+      wrap.appendChild(el);
+
+      var angle = Math.random() * Math.PI * 2;
+      var dist = 110 + Math.random() * 170;
+      var dx = Math.cos(angle) * dist;
+      var dy = Math.sin(angle) * dist - 60;
+      var rot = (Math.random() - 0.5) * 720;
+
+      el.animate(
+        [
+          { transform: "translate(0,0) rotate(0deg) scale(0.2)", opacity: 1 },
+          { transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot / 2 + "deg) scale(1)", opacity: 1, offset: 0.55 },
+          { transform: "translate(" + dx * 1.1 + "px," + (dy + 220) + "px) rotate(" + rot + "deg) scale(0.9)", opacity: 0 }
+        ],
+        {
+          duration: 1800 + Math.random() * 900,
+          delay: Math.random() * 250,
+          easing: "cubic-bezier(.2,.7,.3,1)",
+          fill: "forwards"
+        }
+      );
+    }
+
+    setTimeout(function () {
+      if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+    }, 3200);
+  }
+
   // Halaman sukses: menggantikan isi kotak setelah pembayaran diterima
   function tampilSukses(data) {
     var box = document.getElementById("zu-qris-box");
@@ -184,6 +244,20 @@
         '</div>' +
         '<button id="zu-sukses-home" type="button" style="width:100%;height:44px;margin-top:16px;border:0;border-radius:12px;background:#00cc77;color:#03200f;font-size:15px;font-weight:800;cursor:pointer">Kembali ke Beranda</button>' +
       '</div>';
+
+    var inner = box.firstElementChild;
+    if (inner.animate) {
+      inner.animate(
+        [
+          { transform: "scale(0.7)", opacity: 0 },
+          { transform: "scale(1.04)", opacity: 1, offset: 0.7 },
+          { transform: "scale(1)", opacity: 1 }
+        ],
+        { duration: 500, easing: "cubic-bezier(.2,.8,.3,1)" }
+      );
+    }
+
+    pestaAnimasi();
 
     var homeBtn = document.getElementById("zu-sukses-home");
     if (homeBtn) {

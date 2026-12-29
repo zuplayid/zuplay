@@ -149,7 +149,7 @@
     if (old) old.remove();
   }
 
-  // Animasi perayaan: diamond, kertas, dan bintang meletup dari tengah layar
+  // Animasi perayaan: diamond, kertas, dan bintang meletup dari tengah layar (lebih banyak dan lebih lama)
   function pestaAnimasi() {
     var wrap = document.createElement("div");
     wrap.style.cssText =
@@ -162,7 +162,7 @@
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="#facc15"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
     var COLORS = ["#00cc77", "#facc15", "#38bdf8", "#f472b6", "#ffffff", "#a78bfa"];
 
-    var total = 48;
+    var total = 120;
     for (var i = 0; i < total; i++) {
       var kind = i % 3;
       var el = document.createElement("div");
@@ -184,20 +184,20 @@
       wrap.appendChild(el);
 
       var angle = Math.random() * Math.PI * 2;
-      var dist = 110 + Math.random() * 170;
+      var dist = 130 + Math.random() * 260;
       var dx = Math.cos(angle) * dist;
-      var dy = Math.sin(angle) * dist - 60;
-      var rot = (Math.random() - 0.5) * 720;
+      var dy = Math.sin(angle) * dist - 80;
+      var rot = (Math.random() - 0.5) * 900;
 
       el.animate(
         [
           { transform: "translate(0,0) rotate(0deg) scale(0.2)", opacity: 1 },
-          { transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot / 2 + "deg) scale(1)", opacity: 1, offset: 0.55 },
-          { transform: "translate(" + dx * 1.1 + "px," + (dy + 220) + "px) rotate(" + rot + "deg) scale(0.9)", opacity: 0 }
+          { transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot / 2 + "deg) scale(1)", opacity: 1, offset: 0.5 },
+          { transform: "translate(" + dx * 1.1 + "px," + (dy + 260) + "px) rotate(" + rot + "deg) scale(0.9)", opacity: 0 }
         ],
         {
-          duration: 1800 + Math.random() * 900,
-          delay: Math.random() * 250,
+          duration: 2600 + Math.random() * 1200,
+          delay: Math.random() * 400,
           easing: "cubic-bezier(.2,.7,.3,1)",
           fill: "forwards"
         }
@@ -206,7 +206,7 @@
 
     setTimeout(function () {
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
-    }, 3200);
+    }, 4600);
   }
 
   // Halaman sukses: menggantikan isi kotak setelah pembayaran diterima

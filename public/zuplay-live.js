@@ -149,24 +149,24 @@
     if (old) old.remove();
   }
 
-  // Animasi perayaan: diamond, kertas, dan bintang meletup dari belakang kotak
+  // Animasi perayaan: diamond, kertas, dan bintang meletup dari tengah layar
   function pestaAnimasi() {
     var wrap = document.createElement("div");
     wrap.style.cssText =
-      "position:fixed;left:50%;top:50%;width:0;height:0;z-index:99997;pointer-events:none";
+      "position:fixed;left:50%;top:50%;width:0;height:0;z-index:99999;pointer-events:none";
     document.body.appendChild(wrap);
 
     var DIAMOND =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"><path d="M6 4h12l4 5-10 11L2 9z"/></svg>';
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2" stroke-linejoin="round"><path d="M6 4h12l4 5-10 11L2 9z"/></svg>';
     var STAR =
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="#facc15"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>';
     var COLORS = ["#00cc77", "#facc15", "#38bdf8", "#f472b6", "#ffffff", "#a78bfa"];
 
     var total = 48;
     for (var i = 0; i < total; i++) {
       var kind = i % 3;
       var el = document.createElement("div");
-      el.style.cssText = "position:absolute;left:-7px;top:-7px;line-height:0";
+      el.style.cssText = "position:absolute;left:-8px;top:-8px;line-height:0";
 
       if (kind === 0) {
         el.innerHTML = DIAMOND;

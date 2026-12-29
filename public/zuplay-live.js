@@ -132,26 +132,17 @@
     if (!busy) loadLive(game);
   };
 
-  // Gambar QR dibuat langsung dari teks QRIS (tanpa link luar)
-  function buatQrDataUrl(teks, cb) {
-    var s = document.createElement("script");
-    s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
-    s.onload = function () {
-      try {
-        var wrap = document.createElement("div");
-        new QRCode(wrap, { text: teks, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
-        var img = wrap.querySelector("img");
-        var canvas = wrap.querySelector("canvas");
-        cb(img ? img.src : canvas ? canvas.toDataURL("image/png") : "");
-      } catch (e) {
-        cb("");
-      }
-    };
-    s.onerror = function () { cb(""); };
-    document.head.appendChild(s);
+  // Ambil gambar QR (SVG) dari link Sandeva lalu tampilkan langsung di halaman
+  function ambilQrSvg(url, cb) {
+    fetch(url)
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var i = t.indexOf("<svg");
+        cb(i !== -1 ? t.slice(i) : "");
+      })
+      .catch(function () { cb(""); });
   }
 
-  // Kotak QRIS: tampil di atas halaman, status dicek otomatis
   function tutupQris() {
     if (qrTimer) {
       clearInterval(qrTimer);
@@ -187,14 +178,25 @@
     document.getElementById("zu-qris-close").addEventListener("click", tutupQris);
 
     var imgEl = document.getElementById("zu-qris-img");
-    buatQrDataUrl(d.qr_string, function (src) {
-      if (!imgEl) return;
-      if (src) {
-        imgEl.innerHTML = '<img src="' + src + '" alt="QRIS" style="width:100%;height:100%;display:block">';
-      } else {
-        imgEl.textContent = "QR gagal dimuat. Pakai link pembayaran di bawah.";
-      }
-    });
+
+    if (d.qr_image) {
+      ambilQrSvg(d.qr_image, function (svg) {
+        if (!imgEl) return;
+        if (svg) {
+          imgEl.innerHTML = svg;
+          var s = imgEl.querySelector("svg");
+          if (s) {
+            s.setAttribute("width", "100%");
+            s.setAttribute("height", "100%");
+          }
+        } else {
+          imgEl.innerHTML = "QR tidak bisa ditampilkan.<br>" +
+            (d.payment_url ? '<a href="' + safe(d.payment_url) + '" target="_blank" style="color:#00cc77">Buka halaman pembayaran</a>' : "");
+        }
+      });
+    } else {
+      imgEl.textContent = "QR tidak tersedia. Silakan coba lagi.";
+    }
 
     var statusEl = document.getElementById("zu-qris-status");
 
@@ -288,7 +290,7 @@
         var d = j.data;
         try { localStorage.setItem("zuplay_last_order", d.order_number); } catch (e) {}
 
-        if (d.qr_string) {
+        if (d.qr_image || d.qr_string) {
           tampilQris(d);
           return;
         }

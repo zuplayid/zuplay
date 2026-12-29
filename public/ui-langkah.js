@@ -3,12 +3,14 @@
   window.__zuLangkah = true;
 
   var MAKS = 10;
+  window.zuPilihUser = false;
+  window.zuMetodeDipilih = false;
+  window.zuJumlah = 1;
 
   var css = document.createElement("style");
   css.textContent =
     ".zl-font,.zl-font *{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif !important}" +
     ".zl-font button:not(.zl-btn){height:38px !important;font-size:13px !important;padding:0 12px !important;border-radius:10px !important}" +
-    ".zl-locked{opacity:.45;filter:grayscale(.35);transition:opacity .3s,filter .3s}" +
     ".zl-row{display:flex;gap:8px;align-items:stretch}" +
     ".zl-box{flex:1;display:flex;align-items:center;height:40px;padding:0 12px;background:#0d2318;border:1px solid #1d4a34;border-radius:10px;font-size:15px;font-weight:700;color:#e8f5ee}" +
     ".zl-btn{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:10px;font-size:20px;font-weight:800;cursor:pointer;transition:transform .15s;padding:0;line-height:1}" +
@@ -16,19 +18,46 @@
     ".zl-plus{background:linear-gradient(135deg,#00cc77,#00f0a0);color:#03200f}" +
     ".zl-min{background:#16382a;color:#00f0a0}" +
     ".zl-btn:disabled{background:#122a20;color:#3d5a4c;cursor:not-allowed;transform:none}" +
-    ".zl-qris{position:relative;overflow:hidden;padding:12px 12px 14px;background:#0d2318;border:1px solid #1d4a34;border-radius:12px}" +
+    ".zl-qris{position:relative;overflow:hidden;padding:12px 12px 14px;background:#0d2318;border:1px solid #1d4a34;border-radius:12px;cursor:pointer;transition:transform .15s,border-color .25s,box-shadow .25s,background .25s;-webkit-tap-highlight-color:transparent;user-select:none}" +
+    ".zl-qris:active{transform:scale(.97)}" +
+    ".zl-qris.zl-sel{border-color:#00cc77;background:#11301f;box-shadow:0 0 0 2px rgba(0,204,119,.35),0 0 18px rgba(0,204,119,.25)}" +
+    ".zl-qris.zl-pulse{animation:zlPulse .4s ease}" +
+    "@keyframes zlPulse{0%{transform:scale(1)}40%{transform:scale(.95)}100%{transform:scale(1)}}" +
+    ".zl-ribbon{position:absolute;top:0;right:0;width:90px;height:90px;overflow:hidden;pointer-events:none}" +
+    ".zl-ribbon span{position:absolute;display:block;width:130px;padding:4px 0;top:18px;right:-34px;background:linear-gradient(90deg,#facc15,#eab308);color:#03200f;font-size:9px;font-weight:800;letter-spacing:.5px;text-align:center;transform:rotate(45deg);box-shadow:0 2px 6px rgba(0,0,0,.3)}" +
     ".zl-qhead{font-size:13px;font-weight:700;color:#e8f5ee;margin-bottom:10px;padding-right:70px}" +
     ".zl-qlogo{font-size:22px;font-weight:900;color:#e8f5ee;letter-spacing:1px;border-left:3px solid #e8f5ee;border-right:3px solid #e8f5ee;padding:0 6px;line-height:1.1;display:inline-block}" +
     ".zl-qsub{font-size:11px;color:#9bb8a8;margin-top:8px;letter-spacing:.5px}" +
-    ".zl-ribbon{position:absolute;top:0;right:0;width:90px;height:90px;overflow:hidden;pointer-events:none}" +
-    ".zl-ribbon span{position:absolute;display:block;width:130px;padding:4px 0;top:18px;right:-34px;background:linear-gradient(90deg,#facc15,#eab308);color:#03200f;font-size:9px;font-weight:800;letter-spacing:.5px;text-align:center;transform:rotate(45deg);box-shadow:0 2px 6px rgba(0,0,0,.3)}" +
     ".zl-isi{padding:4px 0 0}" +
     ".zl-lbl{display:block;font-size:13px;color:#e8f5ee;margin-bottom:6px;font-weight:600}" +
     ".zl-wa{display:flex;border:1px solid #1d4a34;border-radius:10px;overflow:hidden;background:#081a12}" +
     ".zl-wa span{padding:8px 10px;background:#0d2318;color:#00f0a0;font-weight:800;font-size:13px;border-right:1px solid #1d4a34}" +
     ".zl-wa input{flex:1;min-width:0;padding:8px 10px;border:0;outline:none;background:transparent;color:#e8f5ee;font-size:13px}" +
-    ".zl-note{font-size:11px;color:#9bb8a8;margin-top:8px;line-height:1.4}";
+    ".zl-note{font-size:11px;color:#9bb8a8;margin-top:8px;line-height:1.4}" +
+    "#zu-toast{position:fixed;top:96px;left:50%;transform:translate(-50%,-14px);z-index:99999;display:flex;align-items:center;gap:12px;background:#fff;color:#1f2937;padding:14px 18px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1.3;max-width:calc(100vw - 32px);box-sizing:border-box;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}" +
+    "#zu-toast.zt-show{opacity:1;transform:translate(-50%,0)}" +
+    "#zu-toast .zt-ico{width:32px;height:32px;flex:0 0 auto;border-radius:50%;background:#e5484d;display:flex;align-items:center;justify-content:center}" +
+    "#zu-toast .zt-txt{flex:1;min-width:0}";
   document.head.appendChild(css);
+
+  var toastEl = null;
+  var toastTimer = null;
+  window.zuToast = function (teks) {
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.id = "zu-toast";
+      toastEl.innerHTML =
+        '<span class="zt-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>' +
+        '<span class="zt-txt"></span>';
+      document.body.appendChild(toastEl);
+    }
+    toastEl.querySelector(".zt-txt").textContent = teks;
+    toastEl.classList.remove("zt-show");
+    void toastEl.offsetWidth;
+    toastEl.classList.add("zt-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("zt-show"); }, 2600);
+  };
 
   function pasangFont() {
     if (document.getElementById("zl-font-link")) return;
@@ -46,35 +75,69 @@
     return !id || !id.value.trim();
   }
 
-  function cekKunci() {
-    if (!K.produk || !document.body.contains(K.produk)) return;
-    K.produk.classList.toggle("zl-locked", idKosong());
+  function fokusId() {
+    var id = document.getElementById("purchaseUserId");
+    if (!id) return;
+    id.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(function () { try { id.focus(); } catch (x) {} }, 300);
   }
 
-  function urutkanId() {
-    if (!K.id || !K.produk) return;
-    if (!document.body.contains(K.id) || !document.body.contains(K.produk)) return;
-    if (K.id.parentElement !== K.produk.parentElement) return;
-    if (K.produk.compareDocumentPosition(K.id) & Node.DOCUMENT_POSITION_FOLLOWING) {
-      K.produk.parentElement.insertBefore(K.id, K.produk);
+  function tahan(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+  }
+
+  function cariKartuProduk(t) {
+    var c = t;
+    while (c && c !== K.produk) {
+      if (/Rp\s?[\d.]+/.test(c.textContent) && c.offsetHeight > 40) return c;
+      c = c.parentElement;
     }
+    return null;
   }
 
   document.addEventListener("click", function (e) {
     if (!K.produk || !document.body.contains(K.produk)) return;
-    if (!K.produk.contains(e.target)) return;
-    if (!idKosong()) return;
+    var t = e.target;
 
-    e.preventDefault();
-    e.stopPropagation();
-    e.stopImmediatePropagation();
-
-    var id = document.getElementById("purchaseUserId");
-    if (id) {
-      id.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(function () { try { id.focus(); } catch (x) {} }, 300);
+    if (K.produk.contains(t)) {
+      if (idKosong()) {
+        tahan(e);
+        window.zuToast("Silahkan isi data akun terlebih dahulu.");
+        fokusId();
+        return;
+      }
+      if (cariKartuProduk(t)) {
+        window.zuPilihUser = true;
+        setTimeout(function () {
+          if (K.jumlah && document.body.contains(K.jumlah)) {
+            K.jumlah.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }, 350);
+      }
+      return;
     }
-    alert("Isi User ID / Player ID dulu sebelum memilih nominal.");
+
+    if (K.metode && document.body.contains(K.metode) && K.metode.contains(t)) {
+      if (idKosong()) {
+        tahan(e);
+        window.zuToast("Silahkan isi data akun terlebih dahulu.");
+        fokusId();
+        return;
+      }
+      if (!window.zuPilihUser) {
+        tahan(e);
+        window.zuToast("Silahkan pilih nominal terlebih dahulu.");
+        K.produk.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      window.zuMetodeDipilih = true;
+      K.metode.classList.remove("zl-pulse");
+      void K.metode.offsetWidth;
+      K.metode.classList.add("zl-pulse", "zl-sel");
+      try { zuCurrentMethod = "qris"; } catch (x) {}
+    }
   }, true);
 
   function leafs() {
@@ -183,6 +246,15 @@
     return d;
   }
 
+  function urutkanId() {
+    if (!K.id || !K.produk) return;
+    if (!document.body.contains(K.id) || !document.body.contains(K.produk)) return;
+    if (K.id.parentElement !== K.produk.parentElement) return;
+    if (K.produk.compareDocumentPosition(K.id) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      K.produk.parentElement.insertBefore(K.id, K.produk);
+    }
+  }
+
   function susun() {
     if (!K.id || !document.body.contains(K.id)) K.id = kartu("Masukkan ID / User", "Pilih Produk");
     if (!K.produk || !document.body.contains(K.produk)) K.produk = kartu("Pilih Produk", "Metode Pembayaran");
@@ -202,7 +274,6 @@
     }
 
     urutkanId();
-    cekKunci();
 
     if (!K.metode || !document.body.contains(K.metode)) {
       K.bayar.querySelectorAll("button").forEach(function (b) {
@@ -213,7 +284,7 @@
       K.metode = isiMetode();
       K.bayar.appendChild(K.metode);
     }
-    try { zuCurrentMethod = "qris"; } catch (e) {}
+    K.metode.classList.toggle("zl-sel", !!window.zuMetodeDipilih);
 
     if (!K.jumlah || !document.body.contains(K.jumlah)) {
       K.jumlah = buatKartu(3, "Masukkan Jumlah Pembelian", "Pilih jumlah item yang dibeli.", isiJumlah());
@@ -238,19 +309,6 @@
     }
 
     window.zuLangkahAktif = true;
-
-    var pk = typeof zuCurrentPack !== "undefined" && zuCurrentPack ? zuCurrentPack : "";
-    if (K.lastPack === undefined) K.lastPack = pk;
-    if (!pk) {
-      K.lastPack = "";
-    } else if (pk !== K.lastPack) {
-      K.lastPack = pk;
-      if (K.jumlah && document.body.contains(K.jumlah)) {
-        setTimeout(function () {
-          K.jumlah.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 300);
-      }
-    }
   }
 
   setInterval(function () {

@@ -182,12 +182,15 @@
       }
     }
 
-    if (d.qr_image) {
+    if (d.qr_string) {
       var img = document.createElement("img");
       img.alt = "QRIS";
+      img.referrerPolicy = "no-referrer";
       img.style.cssText = "width:100%;height:100%;display:block";
       img.addEventListener("error", tampilGagal);
-      img.src = BACKEND + "/api/orders/qr?order_number=" + encodeURIComponent(d.order_number);
+      img.src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=" +
+        encodeURIComponent(d.qr_string);
       imgEl.innerHTML = "";
       imgEl.appendChild(img);
     } else {
@@ -286,7 +289,7 @@
         var d = j.data;
         try { localStorage.setItem("zuplay_last_order", d.order_number); } catch (e) {}
 
-        if (d.qr_image || d.payment_url) {
+        if (d.qr_string || d.payment_url) {
           tampilQris(d);
           return;
         }

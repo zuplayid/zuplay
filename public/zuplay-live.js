@@ -2,7 +2,6 @@
   var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
   var ALIAS = { genshinimpact: "genshin" };
   var METHODS = { qris: 1, dana: 1, gopay: 1, ovo: 1, shopeepay: 1 };
-  var MIN_BAYAR = 1000;
   var LABELS = {
     pending: "Menunggu pembayaran",
     awaiting_payment: "Menunggu pembayaran",
@@ -116,7 +115,7 @@
 
       setNote(NOTE_DEFAULT);
       zuGameData[game].packs = live[game].map(function (p) {
-        return [p.name, Math.max(p.price, MIN_BAYAR)];
+        return [p.name, p.price];
       });
 
       busy = true;

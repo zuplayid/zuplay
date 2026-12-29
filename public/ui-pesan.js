@@ -92,7 +92,12 @@
   }
 
   function hargaTerpilih() {
-    return typeof zuCurrentPrice !== "undefined" ? zuCurrentPrice : 0;
+    var h = typeof zuCurrentPrice !== "undefined" ? Number(zuCurrentPrice) : 0;
+    return h > 0 ? h : 0;
+  }
+
+  function jumlahTerpilih() {
+    return window.zuJumlah && window.zuJumlah > 0 ? window.zuJumlah : 1;
   }
 
   function metode() {
@@ -114,7 +119,7 @@
     if (!idUser()) {
       hasil.push({ nama: "Masukkan Data Akun (ID / User)", el: document.getElementById("purchaseUserId"), cari: "Masukkan ID / User" });
     }
-    if (!itemTerpilih()) {
+    if (!itemTerpilih() || hargaTerpilih() <= 0) {
       hasil.push({ nama: "Pilih Nominal", el: null, cari: "Pilih Produk" });
     }
     if (window.zuLangkahAktif && !document.querySelector(".zl-qris")) {
@@ -177,7 +182,7 @@
     var srv = serverId();
     modal.querySelector('[data-k="user"]').textContent = username();
     modal.querySelector('[data-k="id"]').textContent = idUser() + (srv ? " (" + srv + ")" : "");
-    modal.querySelector('[data-k="item"]').textContent = itemTerpilih();
+    modal.querySelector('[data-k="item"]').textContent = itemTerpilih() + " x" + jumlahTerpilih();
     modal.querySelector('[data-k="product"]').textContent = namaGame() || "-";
     modal.querySelector('[data-k="payment"]').textContent = metode();
   }
@@ -197,9 +202,8 @@
           '</div>' +
         '</div>' +
         '<div class="zp-detail">' +
-          '<div class="zp-r"><span>Harga</span><span data-d="harga">-</span></div>' +
-          '<div class="zp-r"><span>Jumlah Pembelian</span><span>1</span></div>' +
-          '<div class="zp-r"><span>Biaya</span><span>Rp 0</span></div>' +
+          '<div class="zp-r"><span>Harga satuan</span><span data-d="harga">-</span></div>' +
+          '<div class="zp-r"><span>Jumlah Pembelian</span><span data-d="jumlah">-</span></div>' +
           '<div class="zp-r zp-tot"><span>Total Pembayaran</span><span data-d="total">-</span></div>' +
         '</div>' +
       '</div>' +
@@ -236,13 +240,15 @@
   function updateBox() {
     var item = itemTerpilih();
     var harga = hargaTerpilih();
-    var teks = item && harga ? rp(harga) : "";
+    var jumlah = jumlahTerpilih();
+    var ada = !!item && harga > 0;
+
     var card = box.querySelector(".zp-card");
     var top = box.querySelector(".zp-top");
     var empty = box.querySelector(".zp-empty");
     var detail = box.querySelector(".zp-detail");
 
-    if (!item) {
+    if (!ada) {
       top.style.display = "none";
       detail.style.display = "none";
       empty.style.display = "block";
@@ -251,13 +257,15 @@
     }
 
     top.style.display = "flex";
-    detail.style.display = "";
     empty.style.display = "none";
+    detail.style.display = "";
+
     box.querySelector(".zp-game").textContent = namaGame() || "-";
     box.querySelector(".zp-item").textContent = item;
-    box.querySelector(".zp-harga").textContent = teks;
-    box.querySelector('[data-d="harga"]').textContent = teks || "-";
-    box.querySelector('[data-d="total"]').textContent = teks || "-";
+    box.querySelector(".zp-harga").textContent = rp(harga * jumlah);
+    box.querySelector('[data-d="harga"]').textContent = rp(harga);
+    box.querySelector('[data-d="jumlah"]').textContent = String(jumlah);
+    box.querySelector('[data-d="total"]').textContent = rp(harga * jumlah);
   }
 
   function ukurBawah() {

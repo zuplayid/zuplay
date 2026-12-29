@@ -51,6 +51,15 @@
     K.produk.classList.toggle("zl-locked", idKosong());
   }
 
+  function urutkanId() {
+    if (!K.id || !K.produk) return;
+    if (!document.body.contains(K.id) || !document.body.contains(K.produk)) return;
+    if (K.id.parentElement !== K.produk.parentElement) return;
+    if (K.produk.compareDocumentPosition(K.id) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      K.produk.parentElement.insertBefore(K.id, K.produk);
+    }
+  }
+
   document.addEventListener("click", function (e) {
     if (!K.produk || !document.body.contains(K.produk)) return;
     if (!K.produk.contains(e.target)) return;
@@ -192,6 +201,7 @@
       K.sudahBeri = true;
     }
 
+    urutkanId();
     cekKunci();
 
     if (!K.metode || !document.body.contains(K.metode)) {

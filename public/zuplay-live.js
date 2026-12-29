@@ -37,6 +37,14 @@
     if (el) el.textContent = text;
   }
 
+  function fmtWaktu(s) {
+    if (!s) return "-";
+    var t = String(s).replace(" ", "T");
+    if (!/(Z|[+-]\d{2}:?\d{2})$/.test(t)) t += "Z";
+    var d = new Date(t);
+    return isNaN(d.getTime()) ? "-" : d.toLocaleString("id-ID");
+  }
+
   function isOperator(game) {
     return typeof zuOperatorData !== "undefined" && !!zuOperatorData[game];
   }
@@ -141,6 +149,51 @@
     if (old) old.remove();
   }
 
+  // Halaman sukses: menggantikan isi kotak setelah pembayaran diterima
+  function tampilSukses(data) {
+    var box = document.getElementById("zu-qris-box");
+    if (!box || !box.firstElementChild) return;
+
+    var parts = String(data.product || "-").split(" - ");
+    var game = parts[0] || "-";
+    var nominal = parts.slice(1).join(" - ") || "-";
+    var waktu = fmtWaktu(data.completed_at || data.created_at || new Date().toISOString());
+
+    function baris(label, value) {
+      return (
+        '<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #1d4a34;font-size:13px">' +
+          '<span style="color:#9bb8a8">' + label + '</span>' +
+          '<strong style="color:#e8f5ee;text-align:right">' + safe(value) + '</strong>' +
+        '</div>'
+      );
+    }
+
+    box.firstElementChild.innerHTML =
+      '<div style="text-align:center;padding:6px 0">' +
+        '<div style="width:72px;height:72px;margin:0 auto 12px;border-radius:50%;background:#00cc77;display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(0,204,119,.45)">' +
+          '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#03200f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>' +
+        '</div>' +
+        '<div style="font-size:20px;font-weight:800;color:#00f0a0">Pembayaran Berhasil!</div>' +
+        '<div style="font-size:13px;color:#9bb8a8;margin:6px 0 14px">Top Up Anda telah berhasil diproses.</div>' +
+        '<div style="background:#081a12;border:1px solid #1d4a34;border-radius:12px;padding:4px 14px;text-align:left">' +
+          baris("Game", game) +
+          baris("Nominal", nominal) +
+          baris("Metode Pembayaran", "QRIS") +
+          baris("Waktu Pembayaran", waktu) +
+          baris("No. Pesanan", data.order_number || "-") +
+        '</div>' +
+        '<button id="zu-sukses-home" type="button" style="width:100%;height:44px;margin-top:16px;border:0;border-radius:12px;background:#00cc77;color:#03200f;font-size:15px;font-weight:800;cursor:pointer">Kembali ke Beranda</button>' +
+      '</div>';
+
+    var homeBtn = document.getElementById("zu-sukses-home");
+    if (homeBtn) {
+      homeBtn.addEventListener("click", function () {
+        tutupQris();
+        window.location.href = "/";
+      });
+    }
+  }
+
   function tampilQris(d) {
     tutupQris();
 
@@ -208,17 +261,22 @@
         if (!j.success || !j.data) return;
 
         var st = j.data.status;
-        var label = LABELS[st] || st;
-        if (statusEl) statusEl.textContent = label;
 
         if (["paid", "processing", "success"].indexOf(st) !== -1) {
-          if (statusEl) statusEl.textContent = "Pembayaran diterima. " + label;
           clearInterval(qrTimer);
           qrTimer = null;
-        } else if (["failed", "cancelled", "expired", "refunded"].indexOf(st) !== -1) {
-          clearInterval(qrTimer);
-          qrTimer = null;
+          tampilSukses(j.data);
+          return;
         }
+
+        if (["failed", "cancelled", "expired", "refunded"].indexOf(st) !== -1) {
+          clearInterval(qrTimer);
+          qrTimer = null;
+          if (statusEl) statusEl.textContent = LABELS[st] || st;
+          return;
+        }
+
+        if (statusEl) statusEl.textContent = LABELS[st] || st;
       } catch (e) {}
     }, 5000);
   }
@@ -343,9 +401,7 @@
       }
 
       var d = j.data;
-      var date = d.created_at
-        ? new Date(String(d.created_at).replace(" ", "T") + "Z").toLocaleString("id-ID")
-        : "-";
+      var date = fmtWaktu(d.created_at);
 
       result.innerHTML =
         "<h3>Detail Transaksi</h3>" +

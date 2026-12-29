@@ -17,6 +17,7 @@
   var live = {};
   var slugs = null;
   var busy = false;
+  var qrTimer = null;
 
   var noteEl = document.querySelector(".zu-purchase-note");
   var NOTE_DEFAULT = noteEl ? noteEl.textContent : "";
@@ -131,6 +132,73 @@
     if (!busy) loadLive(game);
   };
 
+  // Kotak QRIS: tampil di atas halaman, status dicek otomatis
+  function tutupQris() {
+    if (qrTimer) {
+      clearInterval(qrTimer);
+      qrTimer = null;
+    }
+    var old = document.getElementById("zu-qris-box");
+    if (old) old.remove();
+  }
+
+  function tampilQris(d) {
+    tutupQris();
+
+    var box = document.createElement("div");
+    box.id = "zu-qris-box";
+    box.style.cssText =
+      "position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.75);" +
+      "display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;" +
+      "font-family:'Plus Jakarta Sans',system-ui,sans-serif";
+
+    var gambar = d.qr_image
+      ? '<img src="' + safe(d.qr_image) + '" alt="QRIS" style="width:220px;height:220px;max-width:100%;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box;display:block;margin:0 auto">'
+      : "";
+
+    box.innerHTML =
+      '<div style="width:100%;max-width:340px;background:#0d2318;border:1px solid #1d4a34;border-radius:16px;padding:18px;box-sizing:border-box;color:#e8f5ee;text-align:center">' +
+        '<div style="font-size:16px;font-weight:800;margin-bottom:4px">Scan QRIS untuk bayar</div>' +
+        '<div style="font-size:12px;color:#9bb8a8;margin-bottom:12px">No. pesanan: ' + safe(d.order_number) + '</div>' +
+        gambar +
+        '<div style="font-size:13px;color:#9bb8a8;margin-top:12px">Total yang harus dibayar</div>' +
+        '<div style="font-size:22px;font-weight:800;color:#00f0a0;margin-bottom:10px">' + safe(rupiah(d.total)) + '</div>' +
+        '<div id="zu-qris-status" style="font-size:13px;color:#e8f5ee;margin-bottom:12px">Menunggu pembayaran...</div>' +
+        '<div style="font-size:11px;color:#9bb8a8;margin-bottom:12px">Bayar sesuai nominal. Halaman ini akan memberi tahu saat pembayaran diterima.</div>' +
+        '<button id="zu-qris-close" type="button" style="width:100%;height:40px;border:0;border-radius:10px;background:#00cc77;color:#03200f;font-size:14px;font-weight:800;cursor:pointer">Tutup</button>' +
+      '</div>';
+
+    document.body.appendChild(box);
+
+    document.getElementById("zu-qris-close").addEventListener("click", tutupQris);
+
+    var statusEl = document.getElementById("zu-qris-status");
+
+    qrTimer = setInterval(async function () {
+      try {
+        var r = await fetch(
+          BACKEND + "/api/orders/status?order_number=" + encodeURIComponent(d.order_number)
+        );
+        var j = await r.json();
+        if (!j.success || !j.data) return;
+
+        var st = j.data.status;
+        var label = LABELS[st] || st;
+
+        if (statusEl) statusEl.textContent = label;
+
+        if (["paid", "processing", "success"].indexOf(st) !== -1) {
+          if (statusEl) statusEl.textContent = "Pembayaran diterima. " + label;
+          clearInterval(qrTimer);
+          qrTimer = null;
+        } else if (["failed", "cancelled", "expired", "refunded"].indexOf(st) !== -1) {
+          clearInterval(qrTimer);
+          qrTimer = null;
+        }
+      } catch (e) {}
+    }, 5000);
+  }
+
   // Tombol Bayar Sekarang
   var oldPay = document.getElementById("pay");
   var pay = oldPay.cloneNode(true);
@@ -196,10 +264,17 @@
       } else {
         var d = j.data;
         try { localStorage.setItem("zuplay_last_order", d.order_number); } catch (e) {}
+
+        if (d.qr_image || d.qr_string) {
+          tampilQris(d);
+          return;
+        }
+
         if (d.payment_url) {
           window.location.href = d.payment_url;
           return;
         }
+
         var idInput = document.getElementById("zuTransactionId");
         if (idInput) idInput.value = d.order_number;
         alert(

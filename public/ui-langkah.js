@@ -8,6 +8,7 @@
   css.textContent =
     ".zl-font,.zl-font *{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif !important}" +
     ".zl-font button:not(.zl-btn){height:38px !important;font-size:13px !important;padding:0 12px !important;border-radius:10px !important}" +
+    ".zl-locked{opacity:.45;filter:grayscale(.35);transition:opacity .3s,filter .3s}" +
     ".zl-row{display:flex;gap:8px;align-items:stretch}" +
     ".zl-box{flex:1;display:flex;align-items:center;height:40px;padding:0 12px;background:#0d2318;border:1px solid #1d4a34;border-radius:10px;font-size:15px;font-weight:700;color:#e8f5ee}" +
     ".zl-btn{width:40px;height:40px;flex:0 0 auto;border:0;border-radius:10px;font-size:20px;font-weight:800;cursor:pointer;transition:transform .15s;padding:0;line-height:1}" +
@@ -39,6 +40,33 @@
   }
 
   var K = {};
+
+  function idKosong() {
+    var id = document.getElementById("purchaseUserId");
+    return !id || !id.value.trim();
+  }
+
+  function cekKunci() {
+    if (!K.produk || !document.body.contains(K.produk)) return;
+    K.produk.classList.toggle("zl-locked", idKosong());
+  }
+
+  document.addEventListener("click", function (e) {
+    if (!K.produk || !document.body.contains(K.produk)) return;
+    if (!K.produk.contains(e.target)) return;
+    if (!idKosong()) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    var id = document.getElementById("purchaseUserId");
+    if (id) {
+      id.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(function () { try { id.focus(); } catch (x) {} }, 300);
+    }
+    alert("Isi User ID / Player ID dulu sebelum memilih nominal.");
+  }, true);
 
   function leafs() {
     return Array.from(document.querySelectorAll("div,span,b,p,h1,h2,h3,h4,label")).filter(function (e) {
@@ -164,6 +192,8 @@
       K.sudahBeri = true;
     }
 
+    cekKunci();
+
     if (!K.metode || !document.body.contains(K.metode)) {
       K.bayar.querySelectorAll("button").forEach(function (b) {
         if (/^(QRIS|DANA|GoPay)$/i.test(b.textContent.trim()) && b.parentElement) {
@@ -215,5 +245,5 @@
 
   setInterval(function () {
     try { susun(); } catch (e) {}
-  }, 700);
+  }, 500);
 })();

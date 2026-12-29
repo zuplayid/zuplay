@@ -340,3 +340,5 @@ var zuPesanScript = document.createElement("script"); zuPesanScript.src = "/ui-p
 var zuHeroScript = document.createElement("script"); zuHeroScript.src = "/ui-hero.js"; document.body.appendChild(zuHeroScript);
 
 var zuLangkahScript = document.createElement("script"); zuLangkahScript.src = "/ui-langkah.js"; document.body.appendChild(zuLangkahScript);
+
+var zuToastScript = document.createElement("script"); zuToastScript.src = "/ui-toast.js"; document.body.appendChild(zuToastScript);

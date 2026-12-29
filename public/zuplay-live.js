@@ -132,17 +132,6 @@
     if (!busy) loadLive(game);
   };
 
-  // Ambil gambar QR (SVG) dari link Sandeva lalu tampilkan langsung di halaman
-  function ambilQrSvg(url, cb) {
-    fetch(url)
-      .then(function (r) { return r.text(); })
-      .then(function (t) {
-        var i = t.indexOf("<svg");
-        cb(i !== -1 ? t.slice(i) : "");
-      })
-      .catch(function () { cb(""); });
-  }
-
   function tutupQris() {
     if (qrTimer) {
       clearInterval(qrTimer);
@@ -179,23 +168,31 @@
 
     var imgEl = document.getElementById("zu-qris-img");
 
+    function tampilGagal() {
+      imgEl.innerHTML = "";
+      imgEl.style.color = "#555";
+      imgEl.appendChild(document.createTextNode("QR tidak bisa ditampilkan. "));
+      if (d.payment_url) {
+        var a = document.createElement("a");
+        a.href = d.payment_url;
+        a.target = "_blank";
+        a.textContent = "Buka halaman pembayaran";
+        a.style.color = "#00cc77";
+        imgEl.appendChild(a);
+      }
+    }
+
     if (d.qr_image) {
-      ambilQrSvg(d.qr_image, function (svg) {
-        if (!imgEl) return;
-        if (svg) {
-          imgEl.innerHTML = svg;
-          var s = imgEl.querySelector("svg");
-          if (s) {
-            s.setAttribute("width", "100%");
-            s.setAttribute("height", "100%");
-          }
-        } else {
-          imgEl.innerHTML = "QR tidak bisa ditampilkan.<br>" +
-            (d.payment_url ? '<a href="' + safe(d.payment_url) + '" target="_blank" style="color:#00cc77">Buka halaman pembayaran</a>' : "");
-        }
-      });
+      var img = document.createElement("img");
+      img.alt = "QRIS";
+      img.referrerPolicy = "no-referrer";
+      img.style.cssText = "width:100%;height:100%;display:block";
+      img.addEventListener("error", tampilGagal);
+      img.src = d.qr_image;
+      imgEl.innerHTML = "";
+      imgEl.appendChild(img);
     } else {
-      imgEl.textContent = "QR tidak tersedia. Silakan coba lagi.";
+      tampilGagal();
     }
 
     var statusEl = document.getElementById("zu-qris-status");
@@ -290,13 +287,8 @@
         var d = j.data;
         try { localStorage.setItem("zuplay_last_order", d.order_number); } catch (e) {}
 
-        if (d.qr_image || d.qr_string) {
+        if (d.qr_image || d.payment_url) {
           tampilQris(d);
-          return;
-        }
-
-        if (d.payment_url) {
-          window.location.href = d.payment_url;
           return;
         }
 

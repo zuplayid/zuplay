@@ -15,11 +15,18 @@
     ".zl-plus{background:linear-gradient(135deg,#00cc77,#00f0a0);color:#03200f}" +
     ".zl-min{background:#16382a;color:#00f0a0}" +
     ".zl-btn:disabled{background:#122a20;color:#3d5a4c;cursor:not-allowed;transform:none}" +
-    ".zl-qris{padding:12px;background:#0d2318;border:1px solid #1d4a34;border-radius:12px}" +
-    ".zl-qhead{font-size:13px;font-weight:700;color:#e8f5ee;margin-bottom:8px}" +
-    ".zl-qlogo{font-size:18px;font-weight:800;color:#00f0a0;letter-spacing:1px}" +
-    ".zl-qsub{font-size:11px;color:#9bb8a8;margin-top:2px}" +
-    ".zl-qmin{margin-top:10px;border:1px dashed #2a5a42;border-radius:8px;padding:7px;text-align:center;font-size:12px;color:#00f0a0;font-weight:700}" +
+    ".zl-qris{position:relative;overflow:hidden;padding:12px 12px 14px;background:#0d2318;border:1px solid #1d4a34;border-radius:12px}" +
+    ".zl-qhead{font-size:13px;font-weight:700;color:#e8f5ee;margin-bottom:10px;padding-right:70px}" +
+    ".zl-qrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}" +
+    ".zl-qlogo{font-size:22px;font-weight:900;color:#e8f5ee;letter-spacing:1px;border-left:3px solid #e8f5ee;border-right:3px solid #e8f5ee;padding:0 6px;line-height:1.1}" +
+    ".zl-icons{display:flex;gap:4px;align-items:center}" +
+    ".zl-icons i{display:block;width:18px;height:18px;border-radius:4px;background:#e8f5ee;opacity:.9}" +
+    ".zl-icons i:nth-child(2){background:#00cc77}" +
+    ".zl-icons i:nth-child(4){background:#facc15}" +
+    ".zl-icons i:nth-child(6){background:#f87171}" +
+    ".zl-qsub{font-size:11px;color:#9bb8a8;margin-top:8px;letter-spacing:.5px}" +
+    ".zl-ribbon{position:absolute;top:0;right:0;width:90px;height:90px;overflow:hidden;pointer-events:none}" +
+    ".zl-ribbon span{position:absolute;display:block;width:130px;padding:4px 0;top:18px;right:-34px;background:linear-gradient(90deg,#facc15,#eab308);color:#03200f;font-size:9px;font-weight:800;letter-spacing:.5px;text-align:center;transform:rotate(45deg);box-shadow:0 2px 6px rgba(0,0,0,.3)}" +
     ".zl-isi{padding:4px 0 0}" +
     ".zl-lbl{display:block;font-size:13px;color:#e8f5ee;margin-bottom:6px;font-weight:600}" +
     ".zl-wa{display:flex;border:1px solid #1d4a34;border-radius:10px;overflow:hidden;background:#081a12}" +
@@ -129,10 +136,13 @@
     var d = document.createElement("div");
     d.className = "zl-qris";
     d.innerHTML =
+      '<div class="zl-ribbon"><span>BEST PRICE</span></div>' +
       '<div class="zl-qhead">QRIS (All Payment Method 2)</div>' +
-      '<div class="zl-qlogo">QRIS</div>' +
-      '<div class="zl-qsub">Satu QR Code untuk semua Payment</div>' +
-      '<div class="zl-qmin">Min. 100,00</div>';
+      '<div class="zl-qrow">' +
+        '<div class="zl-qlogo">QRIS</div>' +
+        '<div class="zl-icons"><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+      '</div>' +
+      '<div class="zl-qsub">Satu QR Code untuk semua Payment</div>';
     return d;
   }
 

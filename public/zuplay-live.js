@@ -132,6 +132,25 @@
     if (!busy) loadLive(game);
   };
 
+  // Gambar QR dibuat langsung dari teks QRIS (tanpa link luar)
+  function buatQrDataUrl(teks, cb) {
+    var s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+    s.onload = function () {
+      try {
+        var wrap = document.createElement("div");
+        new QRCode(wrap, { text: teks, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+        var img = wrap.querySelector("img");
+        var canvas = wrap.querySelector("canvas");
+        cb(img ? img.src : canvas ? canvas.toDataURL("image/png") : "");
+      } catch (e) {
+        cb("");
+      }
+    };
+    s.onerror = function () { cb(""); };
+    document.head.appendChild(s);
+  }
+
   // Kotak QRIS: tampil di atas halaman, status dicek otomatis
   function tutupQris() {
     if (qrTimer) {
@@ -152,15 +171,11 @@
       "display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;" +
       "font-family:'Plus Jakarta Sans',system-ui,sans-serif";
 
-    var gambar = d.qr_image
-      ? '<img src="' + safe(d.qr_image) + '" alt="QRIS" style="width:220px;height:220px;max-width:100%;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box;display:block;margin:0 auto">'
-      : "";
-
     box.innerHTML =
       '<div style="width:100%;max-width:340px;background:#0d2318;border:1px solid #1d4a34;border-radius:16px;padding:18px;box-sizing:border-box;color:#e8f5ee;text-align:center">' +
         '<div style="font-size:16px;font-weight:800;margin-bottom:4px">Scan QRIS untuk bayar</div>' +
         '<div style="font-size:12px;color:#9bb8a8;margin-bottom:12px">No. pesanan: ' + safe(d.order_number) + '</div>' +
-        gambar +
+        '<div id="zu-qris-img" style="width:220px;height:220px;max-width:100%;margin:0 auto;background:#fff;border-radius:12px;padding:8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#555;font-size:12px">Memuat QR...</div>' +
         '<div style="font-size:13px;color:#9bb8a8;margin-top:12px">Total yang harus dibayar</div>' +
         '<div style="font-size:22px;font-weight:800;color:#00f0a0;margin-bottom:10px">' + safe(rupiah(d.total)) + '</div>' +
         '<div id="zu-qris-status" style="font-size:13px;color:#e8f5ee;margin-bottom:12px">Menunggu pembayaran...</div>' +
@@ -169,8 +184,17 @@
       '</div>';
 
     document.body.appendChild(box);
-
     document.getElementById("zu-qris-close").addEventListener("click", tutupQris);
+
+    var imgEl = document.getElementById("zu-qris-img");
+    buatQrDataUrl(d.qr_string, function (src) {
+      if (!imgEl) return;
+      if (src) {
+        imgEl.innerHTML = '<img src="' + src + '" alt="QRIS" style="width:100%;height:100%;display:block">';
+      } else {
+        imgEl.textContent = "QR gagal dimuat. Pakai link pembayaran di bawah.";
+      }
+    });
 
     var statusEl = document.getElementById("zu-qris-status");
 
@@ -184,7 +208,6 @@
 
         var st = j.data.status;
         var label = LABELS[st] || st;
-
         if (statusEl) statusEl.textContent = label;
 
         if (["paid", "processing", "success"].indexOf(st) !== -1) {
@@ -265,7 +288,7 @@
         var d = j.data;
         try { localStorage.setItem("zuplay_last_order", d.order_number); } catch (e) {}
 
-        if (d.qr_image || d.qr_string) {
+        if (d.qr_string) {
           tampilQris(d);
           return;
         }

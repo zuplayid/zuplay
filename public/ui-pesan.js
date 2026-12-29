@@ -92,6 +92,7 @@
   }
 
   function hargaTerpilih() {
+    if (!window.zuPilihUser) return 0;
     var h = typeof zuCurrentPrice !== "undefined" ? Number(zuCurrentPrice) : 0;
     return h > 0 ? h : 0;
   }
@@ -117,17 +118,29 @@
     var hasil = [];
 
     if (!idUser()) {
-      hasil.push({ nama: "Masukkan Data Akun (ID / User)", el: document.getElementById("purchaseUserId"), cari: "Masukkan ID / User" });
+      hasil.push({
+        pesan: "Silahkan isi data akun terlebih dahulu.",
+        el: document.getElementById("purchaseUserId"),
+        cari: "Masukkan Data Akun"
+      });
     }
-    if (!itemTerpilih() || hargaTerpilih() <= 0) {
-      hasil.push({ nama: "Pilih Nominal", el: null, cari: "Pilih Produk" });
+    if (!window.zuPilihUser || !itemTerpilih() || hargaTerpilih() <= 0) {
+      hasil.push({ pesan: "Silahkan pilih nominal terlebih dahulu.", el: null, cari: "Pilih Nominal" });
     }
-    if (window.zuLangkahAktif && !document.querySelector(".zl-qris")) {
-      hasil.push({ nama: "Metode Pembayaran", el: null, cari: "Metode Pembayaran" });
+    if (window.zuLangkahAktif && !window.zuMetodeDipilih) {
+      hasil.push({
+        pesan: "Silahkan pilih metode pembayaran terlebih dahulu.",
+        el: document.querySelector(".zl-qris"),
+        cari: "Metode Pembayaran"
+      });
     }
     var kontak = document.getElementById("zuKontak");
-    if (window.zuLangkahAktif && kontak && kontak.value.replace(/\D/g, "").length < 8) {
-      hasil.push({ nama: "Detail Kontak (No. WhatsApp)", el: kontak, cari: "Detail Kontak" });
+    if (window.zuLangkahAktif && (!kontak || kontak.value.replace(/\D/g, "").length < 8)) {
+      hasil.push({
+        pesan: "Silahkan isi nomor WhatsApp terlebih dahulu.",
+        el: kontak,
+        cari: "Detail Kontak"
+      });
     }
     return hasil;
   }
@@ -227,9 +240,10 @@
     box.querySelector(".zp-btn").addEventListener("click", function () {
       var kurang = cekLengkap();
       if (kurang.length) {
-        var daftar = kurang.map(function (m, i) { return (i + 1) + ". " + m.nama; }).join("\n");
-        alert("Pesanan belum bisa diproses. Lengkapi dulu bagian berikut:\n\n" + daftar);
-        tujuiBagian(kurang[0]);
+        var m = kurang[0];
+        if (window.zuToast) window.zuToast(m.pesan);
+        else alert(m.pesan);
+        tujuiBagian(m);
         return;
       }
       isiModal();

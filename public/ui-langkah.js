@@ -7,17 +7,25 @@
   var css = document.createElement("style");
   css.textContent =
     ".zl-font,.zl-font *{font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif !important}" +
-    ".zl-step{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0d2318;border:1px solid #1d4a34;border-radius:16px;padding:10px}" +
-    ".zl-min,.zl-plus{width:52px;height:52px;flex:0 0 auto;border-radius:14px;border:0;background:linear-gradient(135deg,#00cc77,#00f0a0);color:#03200f;font-size:26px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,204,119,.25);transition:transform .15s}" +
-    ".zl-min:active,.zl-plus:active{transform:scale(.92)}" +
-    ".zl-min:disabled,.zl-plus:disabled{background:#1a3a2b;color:#4f6b5d;box-shadow:none;cursor:not-allowed}" +
-    ".zl-num{flex:1;text-align:center;font-size:26px;font-weight:800;color:#e8f5ee}" +
-    ".zl-note{font-size:12px;color:#9bb8a8;margin-top:10px;line-height:1.4}" +
+    ".zl-row{display:flex;gap:10px;align-items:stretch}" +
+    ".zl-box{flex:1;display:flex;align-items:center;height:56px;padding:0 16px;background:#0d2318;border:1px solid #1d4a34;border-radius:14px;font-size:18px;font-weight:700;color:#e8f5ee}" +
+    ".zl-btn{width:56px;height:56px;flex:0 0 auto;border:0;border-radius:14px;font-size:26px;font-weight:800;cursor:pointer;transition:transform .15s}" +
+    ".zl-btn:active{transform:scale(.92)}" +
+    ".zl-plus{background:linear-gradient(135deg,#00cc77,#00f0a0);color:#03200f}" +
+    ".zl-min{background:#16382a;color:#00f0a0}" +
+    ".zl-btn:disabled{background:#122a20;color:#3d5a4c;cursor:not-allowed;transform:none}" +
+    ".zl-qris{display:flex;align-items:center;gap:12px;padding:14px;background:#0d2318;border:2px solid #00cc77;border-radius:16px;box-shadow:0 0 16px rgba(0,204,119,.2)}" +
+    ".zl-qlogo{width:56px;height:56px;flex:0 0 auto;border-radius:12px;background:#fff;color:#0b3b26;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}" +
+    ".zl-qtxt{flex:1;min-width:0}" +
+    ".zl-qtxt b{display:block;font-size:15px;color:#e8f5ee}" +
+    ".zl-qtxt span{display:block;font-size:12px;color:#9bb8a8;margin-top:3px}" +
+    ".zl-min-box{font-size:12px;font-weight:700;color:#00f0a0;border:1px dashed #1d4a34;border-radius:10px;padding:6px 10px;white-space:nowrap}" +
     ".zl-isi{padding:4px 0 0}" +
     ".zl-lbl{display:block;font-size:14px;color:#e8f5ee;margin-bottom:8px;font-weight:600}" +
     ".zl-wa{display:flex;border:1px solid #1d4a34;border-radius:14px;overflow:hidden;background:#081a12}" +
     ".zl-wa span{padding:12px 14px;background:#0d2318;color:#00f0a0;font-weight:800;font-size:15px;border-right:1px solid #1d4a34}" +
-    ".zl-wa input{flex:1;min-width:0;padding:12px;border:0;outline:none;background:transparent;color:#e8f5ee;font-size:15px}";
+    ".zl-wa input{flex:1;min-width:0;padding:12px;border:0;outline:none;background:transparent;color:#e8f5ee;font-size:15px}" +
+    ".zl-note{font-size:12px;color:#9bb8a8;margin-top:10px;line-height:1.4}";
   document.head.appendChild(css);
 
   function pasangFont() {
@@ -93,28 +101,37 @@
   function isiJumlah() {
     var d = document.createElement("div");
     d.innerHTML =
-      '<div class="zl-step">' +
-        '<button type="button" class="zl-min" aria-label="Kurangi">−</button>' +
-        '<div class="zl-num">1</div>' +
-        '<button type="button" class="zl-plus" aria-label="Tambah">+</button>' +
-      '</div>' +
-      '<div class="zl-note">Maksimal ' + MAKS + ' item per transaksi.</div>';
+      '<div class="zl-row">' +
+        '<div class="zl-box">1</div>' +
+        '<button type="button" class="zl-btn zl-plus">+</button>' +
+        '<button type="button" class="zl-btn zl-min">−</button>' +
+      '</div>';
 
-    var num = d.querySelector(".zl-num");
-    var mn = d.querySelector(".zl-min");
+    var box = d.querySelector(".zl-box");
     var pl = d.querySelector(".zl-plus");
+    var mn = d.querySelector(".zl-min");
     var n = 1;
 
     function sync() {
-      num.textContent = String(n);
+      box.textContent = String(n);
       mn.disabled = n <= 1;
       pl.disabled = n >= MAKS;
       window.zuJumlah = n;
     }
 
-    mn.addEventListener("click", function () { if (n > 1) { n--; sync(); } });
     pl.addEventListener("click", function () { if (n < MAKS) { n++; sync(); } });
+    mn.addEventListener("click", function () { if (n > 1) { n--; sync(); } });
     sync();
+    return d;
+  }
+
+  function isiMetode() {
+    var d = document.createElement("div");
+    d.className = "zl-qris";
+    d.innerHTML =
+      '<div class="zl-qlogo">QRIS</div>' +
+      '<div class="zl-qtxt"><b>QRIS (All Payment Method)</b><span>Satu QR Code untuk semua pembayaran</span></div>' +
+      '<div class="zl-min-box">Min. Rp 1.000</div>';
     return d;
   }
 
@@ -144,6 +161,17 @@
       setNomor(K.bayar, 5);
       K.sudahBeri = true;
     }
+
+    if (!K.metode || !document.body.contains(K.metode)) {
+      K.bayar.querySelectorAll("button").forEach(function (b) {
+        if (/^(QRIS|DANA|GoPay)$/i.test(b.textContent.trim()) && b.parentElement) {
+          b.parentElement.style.display = "none";
+        }
+      });
+      K.metode = isiMetode();
+      K.bayar.appendChild(K.metode);
+    }
+    try { zuCurrentMethod = "qris"; } catch (e) {}
 
     if (!K.jumlah || !document.body.contains(K.jumlah)) {
       K.jumlah = buatKartu(3, "Masukkan Jumlah Pembelian", "Pilih jumlah item yang dibeli.", isiJumlah());

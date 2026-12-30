@@ -1,12 +1,9 @@
 (function () {
-  if (window.__zuNominal8) return;
-  window.__zuNominal8 = true;
-
-  var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
+  if (window.__zuNominal9) return;
+  window.__zuNominal9 = true;
 
   var css = document.createElement("style");
   css.textContent =
-    "#purchasePackages.zn-wrap{display:block !important;width:100%;font-family:'Plus Jakarta Sans',system-ui,sans-serif}" +
     "#purchasePackages .zn-lbl{display:block;width:100%;font-size:13px;font-weight:800;color:#e8f5ee;margin:12px 0 8px}" +
     "#purchasePackages .zn-grid{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-bottom:6px}" +
     "#purchasePackages .zu-purchase-package.zn-done{display:flex !important;flex-direction:column !important;align-items:stretch !important;justify-content:flex-start !important;width:100% !important;min-width:0;min-height:96px;height:auto !important;padding:0 !important;margin:0;box-sizing:border-box;overflow:hidden;border-radius:12px;background:#0d2318;border:1px solid #1d4a34;color:#e8f5ee;text-align:left;cursor:pointer}" +
@@ -19,14 +16,12 @@
     "#purchasePackages .zn-ship{display:inline-flex;align-items:center;gap:3px;background:#00cc77;color:#03200f;font-size:9px;font-weight:800;font-style:italic;padding:3px 7px;border-radius:6px;white-space:nowrap}";
   document.head.appendChild(css);
 
+  var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
   var BOLT = '<svg width="9" height="9" viewBox="0 0 24 24" fill="#03200f"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>';
-
   var games = null;
   var gamesLoading = false;
 
-  function norm(s) {
-    return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
+  function norm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (ch) {
@@ -57,9 +52,7 @@
     return c ? c.textContent.trim().toUpperCase() : "DIAMOND";
   }
 
-  function isMember(n) {
-    return /MEMBER|BP CARD|BOOYAH/i.test(n);
-  }
+  function isMember(n) { return /MEMBER|BP CARD|BOOYAH/i.test(n); }
 
   function ikonVip() {
     return '<svg width="34" height="22" viewBox="0 0 40 26"><rect x="1" y="1" width="38" height="24" rx="4" fill="#a855f7" stroke="#e9d5ff" stroke-width="1"/><rect x="4" y="5" width="32" height="3" fill="#e9d5ff" opacity=".5"/><text x="20" y="19" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff" font-family="sans-serif">VIP</text></svg>';
@@ -73,25 +66,12 @@
     return '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#facc15" stroke="#b45309"/><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="900" fill="#3b2a05" font-family="sans-serif">UC</text></svg>';
   }
 
-  function ikonLogo(src, nama) {
-    return '<img src="' + esc(src) + '" alt="' + esc(nama) + '" style="width:24px;height:24px;border-radius:6px;object-fit:cover;display:block">';
-  }
-
   function ikonKoin(teks) {
     return '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#facc15" stroke="#b45309"/><text x="12" y="15.5" text-anchor="middle" font-size="7" font-weight="900" fill="#3b2a05" font-family="sans-serif">' + esc(teks) + '</text></svg>';
   }
 
-  function label(teks) {
-    var d = document.createElement("div");
-    d.className = "zn-lbl";
-    d.textContent = teks;
-    return d;
-  }
-
-  function grid() {
-    var d = document.createElement("div");
-    d.className = "zn-grid";
-    return d;
+  function ikonLogo(src, nama) {
+    return '<img src="' + esc(src) + '" alt="' + esc(nama) + '" style="width:24px;height:24px;border-radius:6px;object-fit:cover;display:block">';
   }
 
   function labelMata(cur) {
@@ -101,7 +81,6 @@
 
   function hias(btn, cur, jenis, logo) {
     if (btn.classList.contains("zn-done")) return;
-
     var amountEl = btn.querySelector(".amount");
     var priceEl = btn.querySelector(".price");
     var nama = amountEl ? amountEl.textContent : (btn.getAttribute("data-pack") || "");
@@ -126,18 +105,31 @@
     btn.classList.add("zn-done");
   }
 
+  function buatLabel(teks) {
+    var d = document.createElement("div");
+    d.className = "zn-lbl";
+    d.textContent = teks;
+    return d;
+  }
+
+  function buatGrid() {
+    var d = document.createElement("div");
+    d.className = "zn-grid";
+    return d;
+  }
+
+  // Hanya kartu nominal yang dipindah. Elemen lain di kotak (misalnya pilihan operator) tetap di tempatnya.
   function tampil() {
     var wrap = document.getElementById("purchasePackages");
     if (!wrap) return;
 
-    var langsung = Array.from(wrap.children).filter(function (c) {
+    var kartu = Array.from(wrap.children).filter(function (c) {
       return c.classList && c.classList.contains("zu-purchase-package");
     });
-    if (!langsung.length) return;
+    if (!kartu.length) return;
 
     var cur = mataUang();
     var butuhLogo = !/DIAMOND|\bDM\b|^UC$/.test(cur);
-
     if (butuhLogo && games === null) {
       muatGames();
       return;
@@ -148,33 +140,33 @@
 
     var mem = [];
     var lain = [];
-    langsung.forEach(function (b) {
+    kartu.forEach(function (b) {
       var nama = b.getAttribute("data-pack") || "";
       (isMember(nama) ? mem : lain).push(b);
     });
 
-    wrap.innerHTML = "";
+    // Bersihkan grup lama (kalau ada), elemen lain dibiarkan
+    Array.from(wrap.querySelectorAll(":scope > .zn-lbl, :scope > .zn-grid")).forEach(function (el) {
+      el.parentNode.removeChild(el);
+    });
+
+    var anchor = kartu[0];
     wrap.classList.add("zn-wrap");
 
-    if (mem.length) {
-      wrap.appendChild(label("Special Items"));
-      var g1 = grid();
-      mem.forEach(function (b) {
-        hias(b, cur, "vip", "");
-        g1.appendChild(b);
+    function sisipGrup(teks, daftar, fn) {
+      if (!daftar.length) return;
+      var lbl = buatLabel(teks);
+      var grid = buatGrid();
+      wrap.insertBefore(lbl, anchor);
+      wrap.insertBefore(grid, anchor);
+      daftar.forEach(function (b) {
+        fn(b);
+        grid.appendChild(b);
       });
-      wrap.appendChild(g1);
     }
 
-    if (lain.length) {
-      wrap.appendChild(label(labelMata(cur)));
-      var g2 = grid();
-      lain.forEach(function (b) {
-        hias(b, cur, jenis, logo);
-        g2.appendChild(b);
-      });
-      wrap.appendChild(g2);
-    }
+    sisipGrup("Special Items", mem, function (b) { hias(b, cur, "vip", ""); });
+    sisipGrup(labelMata(cur), lain, function (b) { hias(b, cur, jenis, logo); });
   }
 
   setInterval(function () {

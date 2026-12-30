@@ -1,8 +1,8 @@
 (function () {
-  if (window.__zuSembunyi4) return;
-  window.__zuSembunyi4 = true;
+  if (window.__zuSembunyi5) return;
+  window.__zuSembunyi5 = true;
 
-  // Nama yang disembunyikan dari Semua Game (operator, dan item voucher)
+  // Nama yang disembunyikan dari Semua Game (sudah tampil di Voucher / Pulsa & Kuota)
   var SEMBUNYI = ["TELKOMSEL", "INDOSAT", "XL", "THREE", "TRI", "AXIS", "BYU", "SMARTFREN", "UNIPIN", "STEAM", "GARENASHELL"];
   var tersembunyi = [];
 
@@ -16,17 +16,25 @@
     });
   }
 
-  function cariJudul(teks) {
+  function judulSemua() {
     return leafs().find(function (e) {
-      return e.textContent.toUpperCase().replace(/\s+/g, " ").indexOf(teks) !== -1;
+      return kunci(e.textContent).indexOf("SEMUAGAME") === 0;
     });
   }
 
-  // Kartu = anak langsung dari grid kartu
-  function kartuDari(el) {
+  // Judul bagian yang membatasi area Semua Game: Voucher, Pulsa & Kuota
+  function judulBatas() {
+    return leafs().filter(function (e) {
+      var k = kunci(e.textContent);
+      return k === "VOUCHER" || (k.indexOf("PULSAKUOTA") === 0 && k.indexOf("DATA") !== -1);
+    });
+  }
+
+  // Kartu = anak dari grid kartu (naik sampai induknya punya minimal 3 anak)
+  function cariKartu(el) {
     var c = el;
-    for (var i = 0; i < 10 && c.parentElement; i++) {
-      if (window.getComputedStyle(c.parentElement).display === "grid") return c;
+    for (var i = 0; i < 12 && c.parentElement; i++) {
+      if (c.parentElement.children.length >= 3) return c;
       c = c.parentElement;
     }
     return null;
@@ -36,20 +44,25 @@
     tersembunyi.forEach(function (k) { k.style.display = ""; });
     tersembunyi = [];
 
-    var judulSemua = cariJudul("SEMUA GAME");
-    if (!judulSemua) return;
-    var judulPulsa = cariJudul("PULSA & KUOTA");
-    var sudahDipakai = {};
+    var semua = judulSemua();
+    if (!semua) return;
+    var batas = judulBatas();
 
     leafs().forEach(function (e) {
       if (SEMBUNYI.indexOf(kunci(e.textContent)) === -1) return;
-      // Hanya di area Semua Game (di bawah judulnya, di atas bagian Pulsa)
-      if (!(judulSemua.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-      if (judulPulsa && !(judulPulsa.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING)) return;
 
-      var kartu = kartuDari(e);
-      if (!kartu || sudahDipakai[kunci(e.textContent)]) return;
-      sudahDipakai[kunci(e.textContent)] = true;
+      // Harus di bawah judul Semua Game
+      if (!(semua.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+
+      // Tidak boleh sudah melewati judul Voucher atau Pulsa & Kuota
+      var sudahLewat = batas.some(function (b) {
+        return (semua.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+               (b.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      if (sudahLewat) return;
+
+      var kartu = cariKartu(e);
+      if (!kartu || kartu.style.display === "none") return;
       kartu.style.display = "none";
       tersembunyi.push(kartu);
     });

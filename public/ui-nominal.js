@@ -1,6 +1,8 @@
 (function () {
-  if (window.__zuNominal7) return;
-  window.__zuNominal7 = true;
+  if (window.__zuNominal8) return;
+  window.__zuNominal8 = true;
+
+  var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
 
   var css = document.createElement("style");
   css.textContent =
@@ -19,16 +21,11 @@
 
   var BOLT = '<svg width="9" height="9" viewBox="0 0 24 24" fill="#03200f"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>';
 
-  function ikonVip() {
-    return '<svg width="34" height="22" viewBox="0 0 40 26"><rect x="1" y="1" width="38" height="24" rx="4" fill="#a855f7" stroke="#e9d5ff" stroke-width="1"/><rect x="4" y="5" width="32" height="3" fill="#e9d5ff" opacity=".5"/><text x="20" y="19" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff" font-family="sans-serif">VIP</text></svg>';
-  }
+  var games = null;
+  var gamesLoading = false;
 
-  function ikonDiamond() {
-    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="rgba(56,189,248,.25)" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"><path d="M6 4h12l4 5-10 11L2 9z"/><path d="M2 9h20M9 4l3 5 3-5M12 9l0 11"/></svg>';
-  }
-
-  function ikonKoin(teks) {
-    return '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#facc15" stroke="#b45309"/><text x="12" y="15.5" text-anchor="middle" font-size="7" font-weight="900" fill="#3b2a05" font-family="sans-serif">' + esc(teks) + '</text></svg>';
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
 
   function esc(s) {
@@ -37,27 +34,51 @@
     });
   }
 
+  function muatGames() {
+    if (gamesLoading) return;
+    gamesLoading = true;
+    fetch(BACKEND + "/api/catalog/games")
+      .then(function (r) { return r.json(); })
+      .then(function (j) { games = j.success ? j.data || [] : []; })
+      .catch(function () { games = []; });
+  }
+
+  function logoGame() {
+    var el = document.getElementById("purchaseGame");
+    var nama = el ? el.textContent.trim() : "";
+    if (!games || !nama) return "";
+    var k = norm(nama);
+    var g = games.find(function (x) { return norm(x.name) === k; });
+    return g && g.icon_url ? g.icon_url : "";
+  }
+
+  function mataUang() {
+    var c = document.getElementById("purchaseCurrency");
+    return c ? c.textContent.trim().toUpperCase() : "DIAMOND";
+  }
+
   function isMember(n) {
     return /MEMBER|BP CARD|BOOYAH/i.test(n);
   }
 
-  // Nama mata uang dibaca dari label di halaman (misal DIAMOND, UC, GOLD, COIN)
-  function mataUang() {
-    var c = document.getElementById("purchaseCurrency");
-    var t = c ? c.textContent.trim().toUpperCase() : "";
-    return t || "DIAMOND";
+  function ikonVip() {
+    return '<svg width="34" height="22" viewBox="0 0 40 26"><rect x="1" y="1" width="38" height="24" rx="4" fill="#a855f7" stroke="#e9d5ff" stroke-width="1"/><rect x="4" y="5" width="32" height="3" fill="#e9d5ff" opacity=".5"/><text x="20" y="19" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff" font-family="sans-serif">VIP</text></svg>';
   }
 
-  // Jenis ikon: diamond, uc, atau koin umum untuk mata uang lain
-  function jenisIkon(cur) {
-    if (/DIAMOND|\bDM\b/.test(cur)) return "dia";
-    if (/^UC$/.test(cur)) return "uc";
-    return "gen";
+  function ikonDiamond() {
+    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="rgba(56,189,248,.25)" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"><path d="M6 4h12l4 5-10 11L2 9z"/><path d="M2 9h20M9 4l3 5 3-5M12 9l0 11"/></svg>';
   }
 
-  function labelMata(cur) {
-    if (cur === "DIAMOND" || cur === "DM") return "Diamonds";
-    return cur.charAt(0) + cur.slice(1).toLowerCase();
+  function ikonUC() {
+    return '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#facc15" stroke="#b45309"/><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="900" fill="#3b2a05" font-family="sans-serif">UC</text></svg>';
+  }
+
+  function ikonLogo(src, nama) {
+    return '<img src="' + esc(src) + '" alt="' + esc(nama) + '" style="width:24px;height:24px;border-radius:6px;object-fit:cover;display:block">';
+  }
+
+  function ikonKoin(teks) {
+    return '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#facc15" stroke="#b45309"/><text x="12" y="15.5" text-anchor="middle" font-size="7" font-weight="900" fill="#3b2a05" font-family="sans-serif">' + esc(teks) + '</text></svg>';
   }
 
   function label(teks) {
@@ -73,8 +94,12 @@
     return d;
   }
 
-  // Susun ulang isi kartu. Tombolnya tetap yang asli, jadi klik dari renderPurchase tetap jalan.
-  function hias(btn, cur, jenis) {
+  function labelMata(cur) {
+    if (cur === "DIAMOND" || cur === "DM") return "Diamonds";
+    return cur.charAt(0) + cur.slice(1).toLowerCase();
+  }
+
+  function hias(btn, cur, jenis, logo) {
     if (btn.classList.contains("zn-done")) return;
 
     var amountEl = btn.querySelector(".amount");
@@ -86,7 +111,11 @@
       nama = nama.replace(/\b(Diamonds?|DM)\b/gi, cur);
     }
 
-    var ikon = jenis === "vip" ? ikonVip() : jenis === "dia" ? ikonDiamond() : ikonKoin(cur.slice(0, 2));
+    var ikon;
+    if (jenis === "vip") ikon = ikonVip();
+    else if (jenis === "dia") ikon = ikonDiamond();
+    else if (jenis === "uc") ikon = ikonUC();
+    else ikon = logo ? ikonLogo(logo, cur) : ikonKoin(cur.slice(0, 2));
 
     btn.innerHTML =
       '<div class="zn-name">' + esc(nama) + '</div>' +
@@ -104,14 +133,21 @@
     var langsung = Array.from(wrap.children).filter(function (c) {
       return c.classList && c.classList.contains("zu-purchase-package");
     });
-
     if (!langsung.length) return;
 
     var cur = mataUang();
-    var jenis = jenisIkon(cur);
+    var butuhLogo = !/DIAMOND|\bDM\b|^UC$/.test(cur);
+
+    if (butuhLogo && games === null) {
+      muatGames();
+      return;
+    }
+
+    var logo = butuhLogo ? logoGame() : "";
+    var jenis = /DIAMOND|\bDM\b/.test(cur) ? "dia" : cur === "UC" ? "uc" : "gen";
+
     var mem = [];
     var lain = [];
-
     langsung.forEach(function (b) {
       var nama = b.getAttribute("data-pack") || "";
       (isMember(nama) ? mem : lain).push(b);
@@ -124,7 +160,7 @@
       wrap.appendChild(label("Special Items"));
       var g1 = grid();
       mem.forEach(function (b) {
-        hias(b, cur, "vip");
+        hias(b, cur, "vip", "");
         g1.appendChild(b);
       });
       wrap.appendChild(g1);
@@ -134,7 +170,7 @@
       wrap.appendChild(label(labelMata(cur)));
       var g2 = grid();
       lain.forEach(function (b) {
-        hias(b, cur, jenis);
+        hias(b, cur, jenis, logo);
         g2.appendChild(b);
       });
       wrap.appendChild(g2);

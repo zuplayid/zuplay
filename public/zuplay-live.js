@@ -572,3 +572,5 @@ var zuNominalScript = document.createElement("script"); zuNominalScript.src = "/
 var zuUrutGameScript = document.createElement("script"); zuUrutGameScript.src = "/ui-urut-game.js"; document.body.appendChild(zuUrutGameScript);
 
 var zuLoadBarScript = document.createElement("script"); zuLoadBarScript.src = "/ui-loadbar.js"; document.body.appendChild(zuLoadBarScript);
+
+var zuPulsaInputScript = document.createElement("script"); zuPulsaInputScript.src = "/ui-pulsa-input.js"; document.body.appendChild(zuPulsaInputScript);

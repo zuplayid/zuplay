@@ -2,7 +2,7 @@
   if (window.__zuPulsaInput) return;
   window.__zuPulsaInput = true;
 
-  var CONTOH = "801234578910";
+    var CONTOH = "08"; = "081234578910";
   var state = { aktif: false, serverHidden: null, cekHidden: null, phOrig: null };
 
   function isPulsaPage() {

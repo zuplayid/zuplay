@@ -1,6 +1,6 @@
 (function () {
-  if (window.__zuNominal14) return;
-  window.__zuNominal14 = true;
+  if (window.__zuNominal15) return;
+  window.__zuNominal15 = true;
 
   var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
 
@@ -11,12 +11,14 @@
     "#purchasePackages .zn-grid{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-bottom:6px}" +
     "#purchasePackages .zu-purchase-package.zn-done{display:flex !important;flex-direction:column !important;align-items:stretch !important;justify-content:flex-start !important;width:100% !important;min-width:0;min-height:96px;height:auto !important;padding:0 !important;margin:0;box-sizing:border-box;overflow:hidden;border-radius:12px;background:#0d2318;border:1px solid #1d4a34;color:#e8f5ee;text-align:left;cursor:pointer}" +
     "#purchasePackages .zu-purchase-package.zn-done.active{border:2px solid #00cc77;box-shadow:0 0 12px rgba(0,204,119,.3)}" +
+    "#purchasePackages .zu-purchase-package.zn-done.zn-hide{display:none !important}" +
     "#purchasePackages .zn-name{padding:8px 10px 2px;font-size:11px;font-weight:700;line-height:1.25;color:#e8f5ee;word-break:break-word}" +
     "#purchasePackages .zn-row{display:flex;align-items:center;gap:6px;padding:0 10px;flex:1;min-height:28px}" +
     "#purchasePackages .zn-ico{display:flex;align-items:center;flex:0 0 auto;line-height:0}" +
     "#purchasePackages .zn-price{font-size:13px;font-weight:800;color:#facc15;white-space:nowrap}" +
     "#purchasePackages .zn-foot{background:#163a2a;padding:6px 8px;display:flex;justify-content:flex-end}" +
     "#purchasePackages .zn-ship{display:inline-flex;align-items:center;gap:3px;background:#00cc77;color:#03200f;font-size:9px;font-weight:800;font-style:italic;padding:3px 7px;border-radius:6px;white-space:nowrap}" +
+    "#purchasePackages .zn-grid.zn-hide{display:none !important}" +
     "#zu-type-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}" +
     "#zu-type-row .zu-type-btn{background:#0d2318;border:1px solid #1d4a34;border-radius:10px;padding:10px 4px;color:#e8f5ee;font-size:13px;font-weight:800;cursor:pointer;text-align:center}" +
     "#zu-type-row .zu-type-btn.on{border:2px solid #00cc77;background:#11301f;box-shadow:0 0 10px rgba(0,204,119,.3)}";
@@ -65,6 +67,13 @@
     return /MEMBER|BP CARD|BOOYAH/i.test(n);
   }
 
+  // Mode pulsa/kuota hanya aktif jika produknya memang pulsa/kuota (bukan game biasa)
+  function adalahPulsaKuota(list) {
+    var g = document.getElementById("purchaseGame");
+    if (g && /pulsa|kuota/i.test(g.textContent)) return true;
+    return list.some(function (n) { return /PULSA/i.test(n); });
+  }
+
   function tipeProduk(nama) {
     var n = String(nama || "");
     if (isMember(n)) return "member";
@@ -88,7 +97,6 @@
     return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>';
   }
 
-  // Kuota: batang sinyal (bukan wifi)
   function ikonKuota() {
     return '<svg width="22" height="22" viewBox="0 0 24 24" fill="#38bdf8"><rect x="3" y="15" width="3.5" height="6" rx="1"/><rect x="8.5" y="11" width="3.5" height="10" rx="1"/><rect x="14" y="7" width="3.5" height="14" rx="1"/><rect x="19.5" y="3" width="3.5" height="18" rx="1"/></svg>';
   }
@@ -119,27 +127,28 @@
     return cur.charAt(0) + cur.slice(1).toLowerCase();
   }
 
-  function hias(btn, cur, jenis, logo) {
+  // pulsaCtx: true jika halaman ini pulsa/kuota
+  function hias(btn, cur, jenis, logo, pulsaCtx) {
     if (btn.classList.contains("zn-done")) return;
 
     var amountEl = btn.querySelector(".amount");
     var priceEl = btn.querySelector(".price");
     var nama = amountEl ? amountEl.textContent : (btn.getAttribute("data-pack") || "");
     var harga = priceEl ? priceEl.textContent : "";
-
-    var tipe = tipeProduk(btn.getAttribute("data-pack") || nama);
+    var nm = btn.getAttribute("data-pack") || nama;
 
     if (cur !== "DIAMOND" && cur !== "DM") {
       nama = nama.replace(/\b(Diamonds?|DM)\b/gi, cur);
     }
 
     var ikon;
-    if (tipe === "member") ikon = ikonVip();
-    else if (tipe === "pulsa") ikon = ikonPulsa();
-    else if (tipe === "kuota") ikon = ikonKuota();
+    if (jenis === "vip" && isMember(nm)) ikon = ikonVip();
+    else if (pulsaCtx && tipeProduk(nm) === "pulsa") ikon = ikonPulsa();
+    else if (pulsaCtx && tipeProduk(nm) === "kuota") ikon = ikonKuota();
     else if (jenis === "dia") ikon = ikonDiamond();
     else if (jenis === "uc") ikon = ikonUC();
-    else ikon = logo ? ikonLogo(logo, cur) : ikonKoin(cur.slice(0, 2));
+    else if (logo) ikon = ikonLogo(logo, cur);
+    else ikon = ikonKoin(cur.slice(0, 2));
 
     btn.innerHTML =
       '<div class="zn-name">' + esc(nama) + '</div>' +
@@ -150,17 +159,18 @@
     btn.classList.add("zn-done");
   }
 
+  // Sembunyikan pakai kelas (bukan style inline), karena CSS kartu memakai !important
   function terapkanFilter(wrap) {
     if (!wrap.querySelector("#zu-type-row")) return;
 
     Array.from(wrap.querySelectorAll(".zu-purchase-package")).forEach(function (b) {
       var t = tipeProduk(b.getAttribute("data-pack") || "");
-      b.style.display = (t === "member" || t === mode) ? "" : "none";
+      b.classList.toggle("zn-hide", !(t === "member" || t === mode));
     });
 
     Array.from(wrap.querySelectorAll(".zn-grid")).forEach(function (g) {
-      var terlihat = Array.from(g.children).some(function (c) { return c.style.display !== "none"; });
-      g.style.display = terlihat ? "" : "none";
+      var terlihat = Array.from(g.children).some(function (c) { return !c.classList.contains("zn-hide"); });
+      g.classList.toggle("zn-hide", !terlihat);
     });
 
     Array.from(wrap.querySelectorAll(".zu-type-btn")).forEach(function (b) {
@@ -180,14 +190,12 @@
       b.setAttribute("data-mode", x[0]);
       b.textContent = x[1];
       b.addEventListener("mousedown", function (e) { e.preventDefault(); });
-      b.addEventListener("touchstart", function () {}, { passive: true });
       b.addEventListener("click", function (e) {
         e.preventDefault();
         var y = window.scrollY;
         var x0 = window.scrollX;
         mode = x[0];
         terapkanFilter(wrap);
-        // Kunci posisi sebentar setelah klik, supaya browser tidak menggeser halaman
         var n = 0;
         (function kunci() {
           window.scrollTo(x0, y);
@@ -229,6 +237,7 @@
     var langsung = Array.from(wrap.children).filter(function (c) {
       return c.classList && c.classList.contains("zu-purchase-package");
     });
+
     if (!langsung.length) {
       terapkanFilter(wrap);
       aturCekNama(!!wrap.querySelector("#zu-type-row"));
@@ -247,6 +256,9 @@
     var logo = butuhLogo ? logoGame() : "";
     var jenis = /DIAMOND|\bDM\b/.test(cur) ? "dia" : cur === "UC" ? "uc" : "gen";
 
+    var namaSemua = langsung.map(function (b) { return b.getAttribute("data-pack") || ""; });
+    var pulsaCtx = adalahPulsaKuota(namaSemua);
+
     var mem = [];
     var lain = [];
     langsung.forEach(function (b) {
@@ -261,26 +273,26 @@
       wrap.appendChild(label("Special Items"));
       var g1 = grid();
       mem.forEach(function (b) {
-        hias(b, cur, "vip", "");
+        hias(b, cur, "vip", "", pulsaCtx);
         g1.appendChild(b);
       });
       wrap.appendChild(g1);
     }
 
     if (lain.length) {
-      var adaPulsa = lain.some(function (b) { return tipeProduk(b.getAttribute("data-pack")) === "pulsa"; });
-      var adaKuota = lain.some(function (b) { return tipeProduk(b.getAttribute("data-pack")) === "kuota"; });
+      var adaPulsa = pulsaCtx && lain.some(function (b) { return tipeProduk(b.getAttribute("data-pack")) === "pulsa"; });
+      var adaKuota = pulsaCtx && lain.some(function (b) { return tipeProduk(b.getAttribute("data-pack")) === "kuota"; });
 
       if (adaPulsa && adaKuota) {
         wrap.appendChild(buatTombolTipe(wrap));
-      } else {
+      } else if (pulsaCtx) {
         mode = adaPulsa ? "pulsa" : "kuota";
       }
 
-      wrap.appendChild(label(labelMata(cur)));
+      wrap.appendChild(label(pulsaCtx ? "Pulsa / Kuota" : labelMata(cur)));
       var g2 = grid();
       lain.forEach(function (b) {
-        hias(b, cur, jenis, logo);
+        hias(b, cur, jenis, logo, pulsaCtx);
         g2.appendChild(b);
       });
       wrap.appendChild(g2);

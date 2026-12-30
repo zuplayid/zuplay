@@ -1,12 +1,13 @@
 (function () {
-  if (window.__zuSembunyi3) return;
-  window.__zuSembunyi3 = true;
+  if (window.__zuSembunyi4) return;
+  window.__zuSembunyi4 = true;
 
-  var ALIAS = { "BY.U": "BYU", "TRI": "THREE" };
+  // Nama yang disembunyikan dari Semua Game (operator, dan item voucher)
+  var SEMBUNYI = ["TELKOMSEL", "INDOSAT", "XL", "THREE", "TRI", "AXIS", "BYU", "SMARTFREN", "UNIPIN", "STEAM", "GARENASHELL"];
   var tersembunyi = [];
 
-  function norm(s) {
-    return String(s || "").toUpperCase().replace(/\s+/g, " ").trim();
+  function kunci(s) {
+    return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   }
 
   function leafs() {
@@ -17,26 +18,11 @@
 
   function cariJudul(teks) {
     return leafs().find(function (e) {
-      return norm(e.textContent).indexOf(teks) !== -1;
+      return e.textContent.toUpperCase().replace(/\s+/g, " ").indexOf(teks) !== -1;
     });
   }
 
-  // Nama operator diambil dari bagian Pulsa & Kuota/Data (data asli di halaman)
-  function namaPulsa(judulPulsa) {
-    var hasil = {};
-    var mulai = false;
-    leafs().forEach(function (e) {
-      if (e === judulPulsa) { mulai = true; return; }
-      if (!mulai) return;
-      var t = norm(e.textContent);
-      if (!t || t.length > 20) return;
-      var kunci = ALIAS[t] || t.replace(/[^A-Z0-9]/g, "");
-      hasil[kunci] = true;
-    });
-    return hasil;
-  }
-
-  // Kartu = anak langsung dari kotak grid. Kalau tidak ketemu grid, dilewati (tidak disembunyikan).
+  // Kartu = anak langsung dari grid kartu
   function kartuDari(el) {
     var c = el;
     for (var i = 0; i < 10 && c.parentElement; i++) {
@@ -47,29 +33,25 @@
   }
 
   function tick() {
-    // 1. Kembalikan semua kartu yang tadi disembunyikan
     tersembunyi.forEach(function (k) { k.style.display = ""; });
     tersembunyi = [];
 
     var judulSemua = cariJudul("SEMUA GAME");
+    if (!judulSemua) return;
     var judulPulsa = cariJudul("PULSA & KUOTA");
-    if (!judulSemua || !judulPulsa) return;
+    var sudahDipakai = {};
 
-    var operator = namaPulsa(judulPulsa);
-
-    // 2. Sembunyikan hanya kartu Semua Game yang namanya sama dengan operator Pulsa
     leafs().forEach(function (e) {
-      var t = norm(e.textContent);
-      var kunci = ALIAS[t] || t.replace(/[^A-Z0-9]/g, "");
-      if (!operator[kunci]) return;
+      if (SEMBUNYI.indexOf(kunci(e.textContent)) === -1) return;
+      // Hanya di area Semua Game (di bawah judulnya, di atas bagian Pulsa)
       if (!(judulSemua.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-      if (!(judulPulsa.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING)) return;
+      if (judulPulsa && !(judulPulsa.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING)) return;
 
       var kartu = kartuDari(e);
-      if (kartu) {
-        kartu.style.display = "none";
-        tersembunyi.push(kartu);
-      }
+      if (!kartu || sudahDipakai[kunci(e.textContent)]) return;
+      sudahDipakai[kunci(e.textContent)] = true;
+      kartu.style.display = "none";
+      tersembunyi.push(kartu);
     });
   }
 

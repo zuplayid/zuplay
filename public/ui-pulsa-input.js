@@ -52,7 +52,7 @@
     u.setAttribute("pattern", "[0-9]*");
     u.setAttribute("autocomplete", "tel");
     if (state.phOrig === null) state.phOrig = u.getAttribute("placeholder") || "";
-    u.setAttribute("placeholder", "Nomor HP, contoh: " + CONTOH);
+        u.setAttribute("placeholder", "Masukkan nomor HP (awali dengan 08)");
   }
 
   function lepasInput(u) {

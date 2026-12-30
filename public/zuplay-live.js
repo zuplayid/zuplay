@@ -574,3 +574,5 @@ var zuUrutGameScript = document.createElement("script"); zuUrutGameScript.src = 
 var zuLoadBarScript = document.createElement("script"); zuLoadBarScript.src = "/ui-loadbar.js"; document.body.appendChild(zuLoadBarScript);
 
 var zuPulsaInputScript = document.createElement("script"); zuPulsaInputScript.src = "/ui-pulsa-input.js"; document.body.appendChild(zuPulsaInputScript);
+
+var zuSembunyiScript = document.createElement("script"); zuSembunyiScript.src = "/ui-sembunyi-pulsa.js"; document.body.appendChild(zuSembunyiScript);

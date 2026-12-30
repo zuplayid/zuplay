@@ -1,6 +1,6 @@
 (function () {
-  if (window.__zuNominal5) return;
-  window.__zuNominal5 = true;
+  if (window.__zuNominal6) return;
+  window.__zuNominal6 = true;
 
   var css = document.createElement("style");
   css.textContent =
@@ -35,8 +35,23 @@
     return /MEMBER|BP CARD|BOOYAH/i.test(n);
   }
 
+  // PUBG dikenali dari nama game, label mata uang di halaman, atau nama produk yang berisi "UC"
   function isPubg() {
-    return /PUBG|PLAYERUNKNOWN/i.test(String(window.zuCurrentGame || ""));
+    var wrap = document.getElementById("purchasePackages");
+    var teks = String(window.zuCurrentGame || "");
+    var g = document.getElementById("purchaseGame");
+    var c = document.getElementById("purchaseCurrency");
+    if (g) teks += " " + g.textContent;
+    if (c) teks += " " + c.textContent;
+    if (/PUBG|PLAYERUNKNOWN/i.test(teks)) return true;
+    if (c && /^\s*UC\s*$/i.test(c.textContent)) return true;
+    if (wrap) {
+      var adaUC = Array.from(wrap.querySelectorAll("[data-pack]")).some(function (b) {
+        return /\bUC\b/i.test(b.getAttribute("data-pack") || "");
+      });
+      if (adaUC) return true;
+    }
+    return false;
   }
 
   function label(teks) {

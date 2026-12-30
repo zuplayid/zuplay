@@ -1,13 +1,16 @@
 (function () {
-  if (window.__zuSembunyi7) return;
-  window.__zuSembunyi7 = true;
+  if (window.__zuSembunyi8) return;
+  window.__zuSembunyi8 = true;
 
-  // Operator dan voucher: hanya boleh tampil di bagian Voucher, Pulsa & Kuota
   var SEMBUNYI = ["TELKOMSEL", "INDOSAT", "XL", "THREE", "TRI", "AXIS", "BYU", "SMARTFREN", "UNIPIN", "STEAM", "GARENASHELL"];
   var tersembunyi = [];
 
   function kunci(s) {
     return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+
+  function posisi(el) {
+    return el.getBoundingClientRect().top + window.scrollY;
   }
 
   function leafs() {
@@ -20,10 +23,12 @@
     return leafs().find(fn);
   }
 
-  function kartuDari(el) {
+  // Naik dari teks sampai ke kotak kartu (kotak yang lebarnya wajar dan cukup tinggi)
+  function kotakKartu(el) {
     var c = el;
     for (var i = 0; i < 12 && c.parentElement; i++) {
-      if (c.parentElement.children.length >= 3) return c;
+      var r = c.getBoundingClientRect();
+      if (r.width >= 100 && r.width <= 420 && r.height >= 90) return c;
       c = c.parentElement;
     }
     return null;
@@ -39,16 +44,17 @@
       return k.indexOf("PULSAKUOTA") === 0 && k.indexOf("DATA") !== -1;
     });
 
-    // Batas bawah area Semua Game: judul Voucher kalau ada, kalau tidak judul Pulsa
-    var batas = jVoucher || jPulsa;
+    if (jSemua) {
+      var batas = jVoucher || jPulsa;
+      var posAtas = posisi(jSemua);
+      var posBawah = batas ? posisi(batas) : Infinity;
 
-    if (jSemua && batas) {
       leafs().forEach(function (e) {
         if (SEMBUNYI.indexOf(kunci(e.textContent)) === -1) return;
-        // Harus di bawah judul Semua Game dan di atas batas
-        if (!(jSemua.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-        if (!(batas.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING)) return;
-        var kartu = kartuDari(e);
+        var p = posisi(e);
+        // Hanya yang letaknya di antara judul Semua Game dan judul Voucher/Pulsa
+        if (p <= posAtas || p >= posBawah) return;
+        var kartu = kotakKartu(e);
         if (kartu) hide.push(kartu);
       });
     }

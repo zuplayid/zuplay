@@ -1,6 +1,6 @@
 (function () {
-  if (window.__zuNominal12) return;
-  window.__zuNominal12 = true;
+  if (window.__zuNominal14) return;
+  window.__zuNominal14 = true;
 
   var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
 
@@ -66,10 +66,10 @@
   }
 
   function tipeProduk(nama) {
-    var n = String(nama || "").toUpperCase();
-    if (/PULSA/.test(n)) return "pulsa";
-    if (/KUOTA|\bGB\b|PAKET|INTERNET|\bDATA\b/.test(n)) return "kuota";
-    return "lain";
+    var n = String(nama || "");
+    if (isMember(n)) return "member";
+    if (/PULSA/i.test(n)) return "pulsa";
+    return "kuota";
   }
 
   function ikonVip() {
@@ -88,8 +88,9 @@
     return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>';
   }
 
+  // Kuota: batang sinyal (bukan wifi)
   function ikonKuota() {
-    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="#38bdf8"/></svg>';
+    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="#38bdf8"><rect x="3" y="15" width="3.5" height="6" rx="1"/><rect x="8.5" y="11" width="3.5" height="10" rx="1"/><rect x="14" y="7" width="3.5" height="14" rx="1"/><rect x="19.5" y="3" width="3.5" height="18" rx="1"/></svg>';
   }
 
   function ikonLogo(src, nama) {
@@ -133,9 +134,9 @@
     }
 
     var ikon;
-    if (tipe === "pulsa") ikon = ikonPulsa();
+    if (tipe === "member") ikon = ikonVip();
+    else if (tipe === "pulsa") ikon = ikonPulsa();
     else if (tipe === "kuota") ikon = ikonKuota();
-    else if (jenis === "vip") ikon = ikonVip();
     else if (jenis === "dia") ikon = ikonDiamond();
     else if (jenis === "uc") ikon = ikonUC();
     else ikon = logo ? ikonLogo(logo, cur) : ikonKoin(cur.slice(0, 2));
@@ -154,7 +155,7 @@
 
     Array.from(wrap.querySelectorAll(".zu-purchase-package")).forEach(function (b) {
       var t = tipeProduk(b.getAttribute("data-pack") || "");
-      b.style.display = (t === "lain" || t === mode) ? "" : "none";
+      b.style.display = (t === "member" || t === mode) ? "" : "none";
     });
 
     Array.from(wrap.querySelectorAll(".zn-grid")).forEach(function (g) {
@@ -167,6 +168,7 @@
     });
   }
 
+  // Tombol Pulsa/Kuota: layar dikunci di posisi semula, tidak ikut scroll
   function buatTombolTipe(wrap) {
     var row = document.createElement("div");
     row.id = "zu-type-row";
@@ -177,20 +179,27 @@
       b.className = "zu-type-btn";
       b.setAttribute("data-mode", x[0]);
       b.textContent = x[1];
-      // Tidak memicu scroll otomatis saat tombol ditekan
       b.addEventListener("mousedown", function (e) { e.preventDefault(); });
-      b.addEventListener("click", function () {
+      b.addEventListener("touchstart", function () {}, { passive: true });
+      b.addEventListener("click", function (e) {
+        e.preventDefault();
         var y = window.scrollY;
+        var x0 = window.scrollX;
         mode = x[0];
         terapkanFilter(wrap);
-        window.scrollTo({ top: y, behavior: "auto" });
+        // Kunci posisi sebentar setelah klik, supaya browser tidak menggeser halaman
+        var n = 0;
+        (function kunci() {
+          window.scrollTo(x0, y);
+          n++;
+          if (n < 25) requestAnimationFrame(kunci);
+        })();
       });
       row.appendChild(b);
     });
     return row;
   }
 
-  // Cek nama tidak dipakai untuk pulsa/kuota: kotak cek nama disembunyikan
   function aturCekNama(aktif) {
     var u = document.getElementById("purchaseUserId");
     var el = document.querySelector(".zu-name");
@@ -203,7 +212,6 @@
     box.style.display = aktif ? "none" : "";
   }
 
-  // Ikon di kotak ringkasan bawah mengikuti produk yang dipilih
   function sinkronIkonRingkasan(wrap) {
     var box = document.querySelector("#zu-pesan-box .zp-ico");
     var act = wrap.querySelector(".zu-purchase-package.active .zn-ico");
@@ -263,10 +271,10 @@
       var adaPulsa = lain.some(function (b) { return tipeProduk(b.getAttribute("data-pack")) === "pulsa"; });
       var adaKuota = lain.some(function (b) { return tipeProduk(b.getAttribute("data-pack")) === "kuota"; });
 
-      if (adaPulsa || adaKuota) {
-        if (!adaPulsa) mode = "kuota";
-        if (!adaKuota) mode = "pulsa";
+      if (adaPulsa && adaKuota) {
         wrap.appendChild(buatTombolTipe(wrap));
+      } else {
+        mode = adaPulsa ? "pulsa" : "kuota";
       }
 
       wrap.appendChild(label(labelMata(cur)));

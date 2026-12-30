@@ -4,10 +4,15 @@
 
   var css = document.createElement("style");
   css.textContent =
-    ".zn-wrap{font-family:'Plus Jakarta Sans',system-ui,sans-serif}" +
-    ".zn-lbl{font-size:15px;font-weight:800;color:#e8f5ee;margin:14px 0 8px}" +
-    ".zn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}" +
-    ".zn-ico{display:inline-block;vertical-align:middle;margin-right:6px;line-height:0}";
+    "#purchasePackages.zn-wrap{display:block !important;width:100%;font-family:'Plus Jakarta Sans',system-ui,sans-serif}" +
+    "#purchasePackages .zn-lbl{display:block;width:100%;font-size:15px;font-weight:800;color:#e8f5ee;margin:14px 0 8px}" +
+    "#purchasePackages .zn-grid{display:grid !important;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-bottom:6px}" +
+    "#purchasePackages.zn-wrap .zu-purchase-package{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:100%;min-width:0;min-height:96px;height:auto;padding:10px;box-sizing:border-box;overflow:visible;white-space:normal;text-align:left}" +
+    "#purchasePackages.zn-wrap .zu-purchase-package span{display:block;white-space:normal;word-break:break-word;line-height:1.25;max-width:100%}" +
+    "#purchasePackages.zn-wrap .zn-ico{display:block;margin:0 0 4px 0;line-height:0}" +
+    "#purchasePackages.zn-wrap .amount{font-size:13px;font-weight:700}" +
+    "#purchasePackages.zn-wrap .currency{font-size:11px;opacity:.85}" +
+    "#purchasePackages.zn-wrap .price{font-size:12px;margin-top:4px}";
   document.head.appendChild(css);
 
   var ICON = {
@@ -63,7 +68,6 @@
       return c.classList && c.classList.contains("zu-purchase-package");
     });
 
-    // Belum disusun ulang (baru dirender oleh renderPurchase)
     if (!langsung.length) return;
 
     var pubg = isPubg();
@@ -75,7 +79,6 @@
       (isMember(nama) ? mem : dia).push(b);
     });
 
-    // Tombol dipindah, bukan dibuat ulang, supaya klik dari renderPurchase tetap jalan
     wrap.innerHTML = "";
     wrap.classList.add("zn-wrap");
 

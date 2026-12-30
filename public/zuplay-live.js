@@ -568,3 +568,5 @@ var zuLangkahScript = document.createElement("script"); zuLangkahScript.src = "/
 var zuToastScript = document.createElement("script"); zuToastScript.src = "/ui-toast.js"; document.body.appendChild(zuToastScript);
 
 var zuNominalScript = document.createElement("script"); zuNominalScript.src = "/ui-nominal.js"; document.body.appendChild(zuNominalScript);
+
+var zuUrutGameScript = document.createElement("script"); zuUrutGameScript.src = "/ui-urut-game.js"; document.body.appendChild(zuUrutGameScript);

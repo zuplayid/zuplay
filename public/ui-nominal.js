@@ -1,6 +1,6 @@
 (function () {
-  if (window.__zuNominal11) return;
-  window.__zuNominal11 = true;
+  if (window.__zuNominal12) return;
+  window.__zuNominal12 = true;
 
   var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
 
@@ -65,7 +65,6 @@
     return /MEMBER|BP CARD|BOOYAH/i.test(n);
   }
 
-  // Jenis produk pulsa/kuota dari nama produk
   function tipeProduk(nama) {
     var n = String(nama || "").toUpperCase();
     if (/PULSA/.test(n)) return "pulsa";
@@ -83,6 +82,14 @@
 
   function ikonUC() {
     return '<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#facc15" stroke="#b45309"/><text x="12" y="15.5" text-anchor="middle" font-size="8" font-weight="900" fill="#3b2a05" font-family="sans-serif">UC</text></svg>';
+  }
+
+  function ikonPulsa() {
+    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>';
+  }
+
+  function ikonKuota() {
+    return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="#38bdf8"/></svg>';
   }
 
   function ikonLogo(src, nama) {
@@ -119,12 +126,16 @@
     var nama = amountEl ? amountEl.textContent : (btn.getAttribute("data-pack") || "");
     var harga = priceEl ? priceEl.textContent : "";
 
+    var tipe = tipeProduk(btn.getAttribute("data-pack") || nama);
+
     if (cur !== "DIAMOND" && cur !== "DM") {
       nama = nama.replace(/\b(Diamonds?|DM)\b/gi, cur);
     }
 
     var ikon;
-    if (jenis === "vip") ikon = ikonVip();
+    if (tipe === "pulsa") ikon = ikonPulsa();
+    else if (tipe === "kuota") ikon = ikonKuota();
+    else if (jenis === "vip") ikon = ikonVip();
     else if (jenis === "dia") ikon = ikonDiamond();
     else if (jenis === "uc") ikon = ikonUC();
     else ikon = logo ? ikonLogo(logo, cur) : ikonKoin(cur.slice(0, 2));
@@ -138,10 +149,8 @@
     btn.classList.add("zn-done");
   }
 
-  // Tampilkan kartu sesuai mode Pulsa / Kuota. Produk lain tetap tampil.
   function terapkanFilter(wrap) {
-    var adaTombol = !!wrap.querySelector("#zu-type-row");
-    if (!adaTombol) return;
+    if (!wrap.querySelector("#zu-type-row")) return;
 
     Array.from(wrap.querySelectorAll(".zu-purchase-package")).forEach(function (b) {
       var t = tipeProduk(b.getAttribute("data-pack") || "");
@@ -168,13 +177,41 @@
       b.className = "zu-type-btn";
       b.setAttribute("data-mode", x[0]);
       b.textContent = x[1];
+      // Tidak memicu scroll otomatis saat tombol ditekan
+      b.addEventListener("mousedown", function (e) { e.preventDefault(); });
       b.addEventListener("click", function () {
+        var y = window.scrollY;
         mode = x[0];
         terapkanFilter(wrap);
+        window.scrollTo({ top: y, behavior: "auto" });
       });
       row.appendChild(b);
     });
     return row;
+  }
+
+  // Cek nama tidak dipakai untuk pulsa/kuota: kotak cek nama disembunyikan
+  function aturCekNama(aktif) {
+    var u = document.getElementById("purchaseUserId");
+    var el = document.querySelector(".zu-name");
+    if (!u || !el) return;
+    var box = el.closest('[class*="cek"],[id*="cek"]');
+    if (!box) {
+      box = el;
+      while (box.parentElement && !box.parentElement.contains(u)) box = box.parentElement;
+    }
+    box.style.display = aktif ? "none" : "";
+  }
+
+  // Ikon di kotak ringkasan bawah mengikuti produk yang dipilih
+  function sinkronIkonRingkasan(wrap) {
+    var box = document.querySelector("#zu-pesan-box .zp-ico");
+    var act = wrap.querySelector(".zu-purchase-package.active .zn-ico");
+    if (!box || !act) return;
+    var html = act.innerHTML;
+    if (box.getAttribute("data-zn") === html) return;
+    box.innerHTML = html;
+    box.setAttribute("data-zn", html);
   }
 
   function tampil() {
@@ -186,6 +223,8 @@
     });
     if (!langsung.length) {
       terapkanFilter(wrap);
+      aturCekNama(!!wrap.querySelector("#zu-type-row"));
+      sinkronIkonRingkasan(wrap);
       return;
     }
 
@@ -240,6 +279,8 @@
     }
 
     terapkanFilter(wrap);
+    aturCekNama(!!wrap.querySelector("#zu-type-row"));
+    sinkronIkonRingkasan(wrap);
   }
 
   setInterval(function () {

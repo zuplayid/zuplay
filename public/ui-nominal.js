@@ -1,9 +1,10 @@
 (function () {
-  if (window.__zuNominal9) return;
-  window.__zuNominal9 = true;
+  if (window.__zuNominal10) return;
+  window.__zuNominal10 = true;
 
   var css = document.createElement("style");
   css.textContent =
+    "#purchasePackages.zn-wrap{display:block !important;width:100%;font-family:'Plus Jakarta Sans',system-ui,sans-serif}" +
     "#purchasePackages .zn-lbl{display:block;width:100%;font-size:13px;font-weight:800;color:#e8f5ee;margin:12px 0 8px}" +
     "#purchasePackages .zn-grid{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-bottom:6px}" +
     "#purchasePackages .zu-purchase-package.zn-done{display:flex !important;flex-direction:column !important;align-items:stretch !important;justify-content:flex-start !important;width:100% !important;min-width:0;min-height:96px;height:auto !important;padding:0 !important;margin:0;box-sizing:border-box;overflow:hidden;border-radius:12px;background:#0d2318;border:1px solid #1d4a34;color:#e8f5ee;text-align:left;cursor:pointer}" +
@@ -13,13 +14,18 @@
     "#purchasePackages .zn-ico{display:flex;align-items:center;flex:0 0 auto;line-height:0}" +
     "#purchasePackages .zn-price{font-size:13px;font-weight:800;color:#facc15;white-space:nowrap}" +
     "#purchasePackages .zn-foot{background:#163a2a;padding:6px 8px;display:flex;justify-content:flex-end}" +
-    "#purchasePackages .zn-ship{display:inline-flex;align-items:center;gap:3px;background:#00cc77;color:#03200f;font-size:9px;font-weight:800;font-style:italic;padding:3px 7px;border-radius:6px;white-space:nowrap}";
+    "#purchasePackages .zn-ship{display:inline-flex;align-items:center;gap:3px;background:#00cc77;color:#03200f;font-size:9px;font-weight:800;font-style:italic;padding:3px 7px;border-radius:6px;white-space:nowrap}" +
+    ".zu-op-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}" +
+    ".zu-op-btn{background:#0d2318;border:1px solid #1d4a34;border-radius:10px;padding:8px 4px;color:#e8f5ee;font-size:11px;font-weight:800;cursor:pointer;text-align:center}" +
+    ".zu-op-btn.on{border:2px solid #00cc77;box-shadow:0 0 10px rgba(0,204,119,.3)}";
   document.head.appendChild(css);
 
   var BACKEND = "https://zuplay-backend.zuplay-id.workers.dev";
   var BOLT = '<svg width="9" height="9" viewBox="0 0 24 24" fill="#03200f"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>';
+  var OPERATORS = ["Telkomsel", "Indosat", "XL", "Tri"];
   var games = null;
   var gamesLoading = false;
+  var opAktif = "";
 
   function norm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
 
@@ -53,6 +59,11 @@
   }
 
   function isMember(n) { return /MEMBER|BP CARD|BOOYAH/i.test(n); }
+
+  function isPulsa() {
+    var g = document.getElementById("purchaseGame");
+    return !!(g && /pulsa|kuota/i.test(g.textContent));
+  }
 
   function ikonVip() {
     return '<svg width="34" height="22" viewBox="0 0 40 26"><rect x="1" y="1" width="38" height="24" rx="4" fill="#a855f7" stroke="#e9d5ff" stroke-width="1"/><rect x="4" y="5" width="32" height="3" fill="#e9d5ff" opacity=".5"/><text x="20" y="19" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff" font-family="sans-serif">VIP</text></svg>';
@@ -118,7 +129,31 @@
     return d;
   }
 
-  // Hanya kartu nominal yang dipindah. Elemen lain di kotak (misalnya pilihan operator) tetap di tempatnya.
+  // Klik operator: cari elemen operator asli di halaman lalu klik, supaya daftar nominal ikut berubah
+  function pilihOperator(nama) {
+    opAktif = nama;
+    var el = Array.from(document.querySelectorAll("button,div,span,label,a,li")).find(function (e) {
+      if (e.closest && (e.closest("#zu-op-row") || e.closest("#purchasePackages"))) return false;
+      return e.children.length <= 2 && e.textContent.trim().toLowerCase() === nama.toLowerCase();
+    });
+    if (el) el.click();
+  }
+
+  function buatBarisOperator() {
+    var row = document.createElement("div");
+    row.id = "zu-op-row";
+    row.className = "zu-op-row";
+    OPERATORS.forEach(function (op) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "zu-op-btn" + (opAktif === op ? " on" : "");
+      b.textContent = op;
+      b.addEventListener("click", function () { pilihOperator(op); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
   function tampil() {
     var wrap = document.getElementById("purchasePackages");
     if (!wrap) return;
@@ -145,13 +180,16 @@
       (isMember(nama) ? mem : lain).push(b);
     });
 
-    // Bersihkan grup lama (kalau ada), elemen lain dibiarkan
-    Array.from(wrap.querySelectorAll(":scope > .zn-lbl, :scope > .zn-grid")).forEach(function (el) {
+    Array.from(wrap.querySelectorAll(":scope > .zn-lbl, :scope > .zn-grid, :scope > #zu-op-row")).forEach(function (el) {
       el.parentNode.removeChild(el);
     });
 
     var anchor = kartu[0];
     wrap.classList.add("zn-wrap");
+
+    if (isPulsa()) {
+      wrap.insertBefore(buatBarisOperator(), anchor);
+    }
 
     function sisipGrup(teks, daftar, fn) {
       if (!daftar.length) return;
@@ -166,7 +204,7 @@
     }
 
     sisipGrup("Special Items", mem, function (b) { hias(b, cur, "vip", ""); });
-    sisipGrup(labelMata(cur), lain, function (b) { hias(b, cur, jenis, logo); });
+    sisipGrup(isPulsa() ? "Pulsa / Kuota" : labelMata(cur), lain, function (b) { hias(b, cur, jenis, logo); });
   }
 
   setInterval(function () {

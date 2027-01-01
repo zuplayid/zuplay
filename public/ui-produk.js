@@ -9,6 +9,7 @@
     ".prod .meta{font-size:12px;color:var(--abu)}" +
     ".prod .baris2{display:flex;gap:8px;align-items:flex-end;margin-top:10px;flex-wrap:wrap}" +
     ".prod input.hrg{width:120px;padding:9px;border:1px solid var(--garis);border-radius:8px;font-size:14px}" +
+    ".prod input.mrgIn{width:100px;padding:9px;border:1px solid var(--garis);border-radius:8px;font-size:14px}" +
     ".kecil{padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid var(--garis);background:#fff;color:var(--hitam)}" +
     ".kecil.hijau{background:var(--hijau);border-color:var(--hijau);color:#03200f}" +
     ".kecil:disabled{opacity:.5}.lbl{font-size:11px;color:var(--abu)}.angka{font-weight:800}" +
@@ -23,7 +24,7 @@
   sec.hidden = true;
   sec.innerHTML =
     '<div class="kartu" style="margin-bottom:14px"><div class="judul"><b>Margin otomatis</b></div>' +
-    '<p class="abu" style="margin:0 0 10px">Dipakai untuk semua produk yang harganya belum diatur manual. Harga jual = modal + margin (atau minimal untung), dibulatkan ke atas ke Rp100.</p>' +
+    '<p class="abu" style="margin:0 0 10px">Dipakai untuk semua produk yang harganya belum diatur manual. Harga jual = modal + margin (atau minimal untung), dibulatkan ke atas ke Rp100. Margin per game di bawah ini menggantikan margin ini untuk game tersebut.</p>' +
     '<div class="mrg"><div><span class="lbl">Margin (%)</span><input id="mPersen" type="number" min="0" max="100" step="0.5"></div>' +
     '<div><span class="lbl">Minimal untung (Rp)</span><input id="mMin" type="number" min="0" step="50"></div>' +
     '<button class="tombol" id="mSimpan">Simpan &amp; terapkan</button></div></div>' +
@@ -97,9 +98,12 @@
     }).join("");
     sel.value = cur;
     $("gamePanel").innerHTML =
-      '<div class="judul"><b>Kelola game</b><span class="abu">Game nonaktif tidak tampil di website</span></div><div class="pgrid">' +
+      '<div class="judul"><b>Kelola game</b><span class="abu">Kosong = pakai margin otomatis. Game nonaktif tidak tampil di website</span></div><div class="pgrid">' +
       j.data.map(function (g) {
+        var mv = g.margin_persen == null ? "" : g.margin_persen;
         return '<div class="prod ' + (g.is_active ? "" : "mati") + '"><h4>' + esc(g.name) + '</h4><div class="meta">' + g.produk + ' produk</div>' +
+          '<div class="baris2"><div><span class="lbl">Margin (%)</span><br><input type="number" class="mrgIn" data-minput="' + esc(g.slug) + '" value="' + mv + '" min="0" max="100" step="0.5" placeholder="otomatis"></div>' +
+          '<button class="kecil hijau" data-msave="' + esc(g.slug) + '">Simpan margin</button></div>' +
           '<div class="baris2"><button class="kecil ' + (g.is_active ? "" : "hijau") + '" data-slug="' + esc(g.slug) + '" data-aktif="' + (g.is_active ? 1 : 0) + '">' +
           (g.is_active ? "Nonaktifkan" : "Aktifkan") + "</button></div></div>";
       }).join("") + "</div>";
@@ -142,6 +146,21 @@
   });
 
   $("gamePanel").addEventListener("click", async function (e) {
+    var m = e.target.closest("button[data-msave]");
+    if (m) {
+      var slug = m.getAttribute("data-msave");
+      var inp = $("gamePanel").querySelector('input[data-minput="' + slug + '"]');
+      var nilai = inp.value.trim() === "" ? null : Number(inp.value);
+      m.disabled = true;
+      try {
+        var jm = await post("/api/admin/game/margin", { slug: slug, margin_persen: nilai });
+        toast(jm.success ? (nilai == null ? "Margin game kembali otomatis." : "Margin game disimpan: " + nilai + "%") : (jm.message || "Gagal."));
+        if (jm.success) { await muatGame(); await segarkan(); }
+      } catch (err) {}
+      m.disabled = false;
+      return;
+    }
+
     var b = e.target.closest("button[data-slug]");
     if (!b) return;
     b.disabled = true;
